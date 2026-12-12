@@ -5,6 +5,24 @@ environments. Its core behaves like a small operating system: plugins declare wh
 runtime validates and orders them, and consumers resolve capabilities through stable public
 contracts.
 
+## Browser workbench with Companion
+
+The hosted workbench targets `https://mgravey.com/loom.js/workbench.html`. Build the Pages artifact
+with `pnpm site:pages:build`. The deployment config supplies the Store extension ID. A compatible
+Companion release with the website helper is required. Test unpacked builds before publishing.
+
+1. Run `pnpm install --frozen-lockfile` and `pnpm build`. Load `packages/extension-codex-experimental/dist`
+   unpacked in Chrome. Run `LOOM_BROWSER_PORT=4173 pnpm dev:chatgpt` for local Companion testing.
+2. Open the gear and select **Account**. Check **Advanced** for the unpacked ID. Click **Connect Companion**,
+   approve the exact origin in Companion and enable **Website ChatGPT sign-in helper**. Approval
+   covers the entire origin, including other paths hosted on mgravey.com.
+3. Return to Loom and sign in on the page. Approved installations reconnect automatically. Access,
+   refresh and ID tokens remain in page memory. Companion sees the access token and model traffic
+   during relay. Reloading requires sign-in again. **Settings** contains account and connection controls.
+
+The direct-only experiment remains available with `pnpm dev:chatgpt` on port 4174.
+See [Companion design and rollout](docs/chatgpt-extension-helper.md).
+
 ## Build Week: Codex and GPT-5.6
 
 Loom.js was developed with Codex as a primary engineering collaborator. GPT-5.6-sol powered Codex
@@ -36,8 +54,7 @@ multi-mode browser workbench. Core and the agent packages remain free of provide
 extension APIs. Loom now also includes a separate adapter for the documented OpenAI Platform
 Responses API; applications must still supply a secure transport or trusted-host credential source.
 The same package has a portable Responses factory for application-managed servers. The example
-workbench uses only browser-based ChatGPT sign-in; extension and server adapters remain available as
-separate library integrations. Browser-only sign-in is an experimental local compatibility test.
+workbench supports direct browser sign-in and an optional Companion relay. Browser-only sign-in is an experimental local compatibility test.
 
 The project now includes a browser-readable front page and onboarding manual. After serving the
 `packages` directory, open `http://localhost:4173/example-codex-experimental/` to learn what the
@@ -377,8 +394,7 @@ extension workflow. The [Codex authentication experiment](./docs/codex-auth-expe
 the Phase 5 source audit, threat model, callback bridge, and test policy. Architectural decisions
 are recorded in [`docs/adr`](./docs/adr/README.md).
 
-The workbench now has one connection: **ChatGPT**. A compact account card, a single model picker,
-and responsive project/chat panels replace the previous provider settings. Saved conversations from
+The workbench now has one connection: **ChatGPT**. The **Settings** popup groups account and workspace controls. **New project** opens a chooser for local folders, folder or ZIP copies, a temporary project, or the saved browser project. Export, permissions and cleanup live under **Settings → Workspace**. The last project reopens with its sidebar, expanded folders and saved conversation on the same origin and browser profile. Choose **Reconnect** if the browser needs permission. **Settings → Workspace → Forget on this device** stops automatic reopening. Temporary projects last only for the current page. Export imported copies before switching projects. Expand folders to browse files. The editor shows the full path and the tree highlights the selected file. Saved conversations from
 older providers retain their history and require selecting a ChatGPT model before sending.
 
 To test **Continue with ChatGPT** without an extension, run `pnpm build` followed by
@@ -489,3 +505,16 @@ Claude Code client and a local helper. Anthropic API-key access remains availabl
 
 Companion settings group API servers and account sign-ins in one provider selector. Select ChatGPT /
 Codex, Google account, or Claude account to see its setup and sign-in controls.
+
+### Editing alongside the agent
+
+The workbench refreshes an open file after the agent changes it. Unsaved drafts
+stay in the editor. If the file changed on disk, Save stops to protect both versions. Copy your
+draft before selecting the file again to load the latest version.
+
+### Reading project files
+
+Choose a file in the project tree for a Markdown, highlighted code or image preview. **Edit source**
+opens text files for editing and **Preview** renders the current draft. Markdown in threads and
+files can display project images. Remote image requests and raw HTML are disabled. Ask the agent in chat to run a project file. Choose **Settings → Layout** to place the file viewer on the right, above chat (default), or at the bottom. The browser remembers this preference. Narrow windows temporarily place the right-side viewer above chat. QuickJS loads from the site bundle, Python uses Pyodide,
+and Node.js uses WebContainers where the host supports cross-origin isolation.

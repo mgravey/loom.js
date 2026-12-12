@@ -199,3 +199,16 @@ the token endpoint confirms refresh.
    signed in. List models and send a prompt.
 7. Check in DevTools that no request went to `127.0.0.1:1456`, and use the service worker console
    (`chrome://extensions` → **service worker**) to confirm no tokens or bodies are logged.
+
+## Custom-domain rollout
+
+1. Build the extension and static site from the same revision. Exercise the unpacked build with
+   the HTTPS fixture in `tests/browser/chatgpt-extension-helper.spec.ts`. It intercepts the
+   mgravey.com workbench and OpenAI endpoints locally. Chrome permission prompts and real provider
+   access still need a live smoke test.
+2. Verify that every page and script on `https://mgravey.com` is trusted. Chrome grants access by
+   origin. The `/loom.js/` path does not isolate other projects. Check provider eligibility for hosted use.
+3. Release a helper-capable Companion. Verify the Store ID against `LOOM_CHROME_EXTENSION_ID`,
+   then deploy the Pages build at `/loom.js/`. Check approval, returning login, streaming and revocation.
+4. To disable the helper, turn it off in Companion or revoke the website grant. The workbench
+   performs a status check on load. Only an explicit connection request can open approval.

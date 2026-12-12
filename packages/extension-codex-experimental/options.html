@@ -266,6 +266,46 @@
           <p class="subtitle">Your models. One connection to your workspace.</p>
         </div>
       </header>
+      <section class="disclosure" aria-labelledby="website-access-title">
+        <h2 id="website-access-title">Website access</h2>
+        <p>
+          For Loom.js, approve the website and enable the ChatGPT helper below. Return to the
+          website to sign in. No separate Companion login is needed.
+        </p>
+        <p>
+          A website must be permitted by the extension manifest and explicitly approved here before
+          it can use Companion. An approved website can access every configured server and model.
+          Approval applies to the website origin and remains until revoked. Custom servers do not
+          require enabling the ChatGPT experiment.
+        </p>
+        <h3>Waiting for approval</h3>
+        <ul id="pending-origins" class="origin-list">
+          <li>No websites are waiting for approval.</li>
+        </ul>
+        <h3>Approved websites</h3>
+        <ul id="approved-origins" class="origin-list">
+          <li>No websites are approved.</li>
+        </ul>
+      </section>
+      <section class="disclosure" aria-labelledby="chatgpt-helper-title">
+        <h2 id="chatgpt-helper-title">Website ChatGPT sign-in helper</h2>
+        <p>
+          Lets an approved website run its own "Sign in with ChatGPT" even though it is not opened
+          at <code>http://127.0.0.1</code>. Companion opens the OpenAI sign-in window, returns the
+          one-time sign-in result only to the website tab that started it, and forwards four fixed
+          OpenAI requests that browsers otherwise block. The website keeps your ChatGPT tokens in
+          its own memory; Companion never stores or logs them.
+        </p>
+        <p>
+          Enabling asks Chrome for access to <code>api.openai.com</code> and <code>127.0.0.1</code>.
+          Nothing is sent until an approved website signs in.
+        </p>
+        <label class="actions">
+          <input id="chatgpt-helper-enabled" type="checkbox" />
+          Allow approved websites to use the ChatGPT sign-in helper
+        </label>
+        <p id="chatgpt-helper-status" role="status" aria-live="polite">The helper is off.</p>
+      </section>
       <section class="disclosure" aria-labelledby="responses-title">
         <h2 id="responses-title">Model connections</h2>
         <p>
@@ -426,42 +466,6 @@
           No requests are sent until an approved website runs a model.
         </p>
         <ul id="responses-connections" class="origin-list"></ul>
-      </section>
-      <section class="disclosure" aria-labelledby="website-access-title">
-        <h2 id="website-access-title">Website access</h2>
-        <p>
-          A website must be permitted by the extension manifest and explicitly approved here before
-          it can use Companion. An approved website can access every configured server and model.
-          Approval applies to the website origin and remains until revoked. Custom servers do not
-          require enabling the ChatGPT experiment.
-        </p>
-        <h3>Waiting for approval</h3>
-        <ul id="pending-origins" class="origin-list">
-          <li>No websites are waiting for approval.</li>
-        </ul>
-        <h3>Approved websites</h3>
-        <ul id="approved-origins" class="origin-list">
-          <li>No websites are approved.</li>
-        </ul>
-      </section>
-      <section class="disclosure" aria-labelledby="chatgpt-helper-title">
-        <h2 id="chatgpt-helper-title">Website ChatGPT sign-in helper</h2>
-        <p>
-          Lets an approved website run its own "Sign in with ChatGPT" even though it is not opened
-          at <code>http://127.0.0.1</code>. Companion opens the OpenAI sign-in window, returns the
-          one-time sign-in result only to the website tab that started it, and forwards four fixed
-          OpenAI requests that browsers otherwise block. The website keeps your ChatGPT tokens in
-          its own memory; Companion never stores or logs them.
-        </p>
-        <p>
-          Enabling asks Chrome for access to <code>api.openai.com</code> and <code>127.0.0.1</code>.
-          Nothing is sent until an approved website signs in.
-        </p>
-        <label class="actions">
-          <input id="chatgpt-helper-enabled" type="checkbox" />
-          Allow approved websites to use the ChatGPT sign-in helper
-        </label>
-        <p id="chatgpt-helper-status" role="status" aria-live="polite">The helper is off.</p>
       </section>
     </main>
     <script type="module" src="brand-animation.js"></script>

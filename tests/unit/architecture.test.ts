@@ -227,6 +227,7 @@ describe('package architecture', () => {
         '@mgravey/loom-agent-codex',
         '@mgravey/loom-auth-chatgpt-browser',
         '@mgravey/loom-coding',
+        '@mgravey/loom-companion-codex-experimental',
         '@mgravey/loom-execution-browser',
         '@mgravey/loom-model-codex-experimental',
         '@mgravey/loom-model-openai-responses',

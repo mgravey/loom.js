@@ -2,6 +2,7 @@ import {
   ChatGPTBrowserError,
   createChatGPTBrowserClient,
   type ChatGPTBrowserClient,
+  type ChatGPTBrowserClientOptions,
   type ChatGPTBrowserStatus,
 } from '@mgravey/loom-auth-chatgpt-browser';
 
@@ -14,8 +15,11 @@ export { ChatGPTBrowserError as ChatGPTDirectError };
 export type ChatGPTDirectClient = ChatGPTBrowserClient;
 export type ChatGPTDirectStatus = ChatGPTBrowserStatus;
 
-export function createChatGPTDirectClient(): ChatGPTDirectClient {
+export function createChatGPTDirectClient(
+  helper?: Pick<ChatGPTBrowserClientOptions, 'redirectBroker' | 'fetch'>,
+): ChatGPTDirectClient {
   return createChatGPTBrowserClient({
+    ...helper,
     appName: 'Loom.js',
     messageType: CHATGPT_CALLBACK_MESSAGE_TYPE,
     // Keep the keys used by earlier workbench builds so saved registrations remain available.

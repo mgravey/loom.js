@@ -56,8 +56,8 @@
             >
           </p>
           <p>
-            After installation, open the extension options, review the disclosure, and explicitly
-            enable the bridge before connecting the workbench.
+            Website sign-in requires a build with the ChatGPT helper. If your Store version lacks
+            this option, use the development build below.
           </p>
         </section>
 
@@ -98,33 +98,32 @@ pnpm --filter @mgravey/loom-extension-codex-experimental build</code></pre>
           <div class="callout warning">
             <strong>Authentication is disabled by default</strong>
             <p>
-              Read the disclosure in the options page, explicitly enable the bridge, and then choose
-              browser sign-in or the device-code fallback. Disabling it removes stored
-              authorization.
+              Enable the website ChatGPT sign-in helper and review Chrome’s permission request. Sign
+              in on the website. You can leave the separate credential bridge off.
             </p>
           </div>
         </section>
 
         <section class="doc-section" id="connect">
           <h2>3. Connect the workbench</h2>
-          <div class="code-block">
-            <pre><code>pnpm build
-python3 -m http.server 4173 --directory packages</code></pre>
-          </div>
           <ol>
-            <li>Open <a href="./workbench.html">the browser workbench</a>.</li>
             <li>
-              Paste the ID from <code>chrome://extensions</code> if the prefilled value differs.
+              Open <a href="./workbench.html">the browser workbench</a> and choose
+              <strong>Settings → Account</strong>.
             </li>
             <li>
-              The workbench checks automatically; select <strong>Reconnect</strong> if needed.
+              For unpacked builds, check the ID under <strong>Advanced</strong> against
+              <code>chrome://extensions</code>.
+            </li>
+            <li>
+              Choose <strong>Connect Companion</strong>. Verify the exact website origin in
+              Companion before approving it. Approval covers every path on that origin.
+            </li>
+            <li>
+              Return to the workbench and choose <strong>Continue with ChatGPT</strong>. Returning
+              users can use <strong>Sign in</strong> directly.
             </li>
           </ol>
-          <p>
-            You may also supply the ID once with
-            <code>?extensionId=&lt;32-character-id&gt;</code>. The page remembers this non-secret ID
-            in local storage. It never stores a provider credential.
-          </p>
         </section>
 
         <section class="doc-section" id="deployment">

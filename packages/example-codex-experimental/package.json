@@ -9,16 +9,21 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@jitl/quickjs-singlefile-browser-release-sync": "0.32.0",
     "@mgravey/loom-agent-codex": "workspace:^",
     "@mgravey/loom-auth-chatgpt-browser": "workspace:^",
     "@mgravey/loom-coding": "workspace:^",
+    "@mgravey/loom-companion-codex-experimental": "workspace:^",
     "@mgravey/loom-execution-browser": "workspace:^",
     "@mgravey/loom-model-codex-experimental": "workspace:^",
     "@mgravey/loom-model-openai-responses": "workspace:^",
     "@mgravey/loom-tool-workspace": "workspace:^",
     "@mgravey/loom-types": "workspace:^",
     "@mgravey/loom-workspace-fsa": "workspace:^",
-    "lottie-web": "5.13.0"
+    "highlight.js": "11.11.1",
+    "lottie-web": "5.13.0",
+    "marked": "16.4.2",
+    "quickjs-emscripten-core": "0.32.0"
   },
   "devDependencies": {
     "tsup": "^8.5.0",

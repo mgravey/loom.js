@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -84,7 +84,7 @@ test.beforeAll(async () => {
     target: 'es2022',
     splitting: false,
     silent: true,
-    noExternal: [/^@mgravey\/loom-/],
+    noExternal: ['marked', /^highlight[.]js/u, /^@mgravey\/loom-/],
     esbuildPlugins: [
       {
         name: 'browser-auth-contract-fixture',
@@ -170,6 +170,8 @@ test('browser account login stays in direct mode, requires consent, and never in
   await expect(page.locator('#extension-id-settings')).toHaveCount(0);
   await expect(page.locator('#codex-connection-settings')).toHaveCount(0);
   await expect(page.locator('#local-model-connection-settings')).toHaveCount(0);
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await expect(page.locator('#chatgpt-direct-settings')).toBeVisible();
   await expect(page.locator('#chatgpt-sign-out')).toBeHidden();
   await expect(page.locator('#chatgpt-account')).not.toContainText('oaiapp');
@@ -198,6 +200,8 @@ test('browser account login stays in direct mode, requires consent, and never in
     ),
   ).toBe(0);
   await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.locator('#run')).toBeDisabled();
   await expect(page.locator('#chatgpt-status')).toContainText(
@@ -217,6 +221,8 @@ test('saved account login, cancelled login and missing plan consent leave genera
   page,
 }) => {
   await openWorkbench(page);
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await page.locator('#chatgpt-account').selectOption('registration-a');
   await page.getByRole('button', { name: 'Continue with ChatGPT' }).click();
   await page.getByRole('button', { name: 'Cancel sign-in' }).click();
@@ -261,6 +267,8 @@ for (const legacyProvider of [
     await expect(
       page.locator('#model-provider, #extension-id, #connect-local-model, #check-auth, #logout'),
     ).toHaveCount(0);
+    await page.locator('#open-settings').click();
+    await page.locator('#account-tab').click();
     await expect(page.locator('#chatgpt-direct-settings')).toBeVisible();
     await expect(page.locator('#model')).toHaveValue('');
     await expect(page.locator('#transport-status')).toHaveAttribute('data-mode', 'direct');
@@ -287,10 +295,14 @@ for (const legacyProvider of [
 
 test('shows account selection only after an account is saved', async ({ page }) => {
   await openWorkbench(page, '?empty-accounts');
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await expect(page.locator('#chatgpt-account')).toBeHidden();
   await expect(page.locator('#chatgpt-sign-out')).toBeHidden();
   await page.locator('#chatgpt-sign-in').click();
   await finishLogin(page);
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await expect(page.locator('#chatgpt-account')).toBeVisible();
   await expect(page.locator('#chatgpt-sign-out')).toBeVisible();
   await page.locator('#chatgpt-sign-out').click();
@@ -302,6 +314,8 @@ test('unsupported browser origin directs the user to the local test and cannot c
   page,
 }) => {
   await openWorkbench(page, '?provider=chatgpt-direct&unsupported');
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await expect(page.locator('#chatgpt-sign-in')).toBeDisabled();
   await expect(page.locator('#run')).toBeDisabled();
   await expect(page.locator('#chatgpt-local-only')).toBeVisible();
@@ -322,6 +336,8 @@ test('production bundle exposes the local-only account panel on an unsupported o
   await page.goto(
     `${browserOrigin}/example-codex-experimental/workbench.html?provider=chatgpt-direct`,
   );
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await expect(page.locator('#chatgpt-direct-settings')).toBeVisible();
   await expect(page.locator('#chatgpt-sign-in')).toBeDisabled();
   await expect(page.locator('#chatgpt-local-only')).toBeVisible();
@@ -333,9 +349,13 @@ test('explicit synthetic generation uses the browser transport and locks connect
   page,
 }) => {
   await openWorkbench(page, '?provider=chatgpt-direct&generation-fixture');
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await page.locator('#chatgpt-sign-in').click();
   await finishLogin(page);
-  await page.locator('#workspace-mode').selectOption('memory');
+  await page.locator('#project-options').click();
+  await page.locator('#temporary-project').click();
+  await expect(page.locator('#new-project')).toBeHidden();
   await page.locator('#thinking-level').selectOption('high');
   await page.locator('#prompt').fill('Synthetic fixture request');
   await page.locator('#run').click();
@@ -379,6 +399,8 @@ test('explicit synthetic generation uses the browser transport and locks connect
 
 test('preserves actionable safe authentication errors', async ({ page }) => {
   await openWorkbench(page, '?provider=chatgpt-direct&popup-blocked');
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await page.locator('#chatgpt-sign-in').click();
   await expect(page.locator('#status')).toBeHidden();
   await expect(page.locator('#chatgpt-status')).toBeHidden();
@@ -446,6 +468,7 @@ test('edits files and manages conversations before sign-in while enforcing read-
   await installWorkspacePicker(page);
   await openWorkbench(page, '?empty-accounts');
   page.on('dialog', (dialog) => void dialog.accept());
+  await page.locator('#project-options').click();
   await page.locator('#open-workspace').click();
   await expect(page.locator('#file-list')).toContainText('source.txt');
   expect(
@@ -458,15 +481,24 @@ test('edits files and manages conversations before sign-in while enforcing read-
   await expect(page.locator('#model')).toHaveValue('');
   await page.locator('#file-list button').filter({ hasText: 'source.txt' }).click();
   await expect(page.locator('#editor')).toHaveValue('Original workspace text');
+  await expect(page.locator('#toggle-tools')).toBeVisible();
+  await page.locator('#toggle-tools').click();
+  await expect(page.locator('#editor')).toBeHidden();
+  await page.locator('#toggle-tools').click();
+  await expect(page.locator('#editor')).toBeVisible();
   await page.locator('#editor').fill('Saved workspace text');
   await page.locator('#save-file').click();
   await expect(page.locator('#status')).toHaveText('source.txt saved.');
+  await page.locator('#project-options').click();
   await page.locator('#open-workspace').click();
   await page.locator('#file-list button').filter({ hasText: 'source.txt' }).click();
   await expect(page.locator('#editor')).toHaveValue('Saved workspace text');
   await expect(page.locator('#conversation-list button')).toHaveCount(1);
-  await page.locator('.workspace-access > summary').click();
+  await page.locator('#open-settings').click();
+  await page.locator('#workspace-tab').click();
   await page.locator('#allow-write').uncheck();
+  await page.locator('#close-settings').click();
+  await page.locator('#project-options').click();
   await page.locator('#open-workspace').click();
   await page.locator('#file-list button').filter({ hasText: 'source.txt' }).click();
   expect(
@@ -476,13 +508,20 @@ test('edits files and manages conversations before sign-in while enforcing read-
   ).toBe('read');
   for (const selector of ['#save-file', '#new-conversation', '#delete-conversation', '#clean-loom'])
     await expect(page.locator(selector)).toBeDisabled();
+  await page.locator('#open-settings').click();
+  await page.locator('#workspace-tab').click();
   await page.locator('#allow-write').check();
+  await page.locator('#close-settings').click();
+  await page.locator('#project-options').click();
   await page.locator('#open-workspace').click();
   await page.locator('#delete-conversation').click();
   await expect(page.locator('#conversation-list button')).toHaveCount(0);
   await page.locator('#new-conversation').click();
   await expect(page.locator('#conversation-list button')).toHaveCount(1);
+  await page.locator('#open-settings').click();
+  await page.locator('#workspace-tab').click();
   await page.locator('#clean-loom').click();
+  await page.locator('#close-settings').click();
   await expect(page.locator('#conversation-list button')).toHaveCount(0);
   await expect(page.locator('#file-list')).toContainText('source.txt');
   await expect(page.locator('#run')).toBeDisabled();
@@ -494,12 +533,13 @@ test('reopens legacy server history and continues it only through browser ChatGP
 }) => {
   await installWorkspacePicker(page, true);
   await openWorkbench(page, '?provider=openai-compatible-responses&generation-fixture');
+  await page.locator('#project-options').click();
   await page.locator('#open-workspace').click();
   await expect(page.locator('#conversation-list')).toContainText('Legacy server history');
   await expect(page.locator('#log')).toContainText('Keep the earlier answer');
   await expect(page.locator('#model')).toHaveValue('');
   await expect(page.locator('#run')).toBeDisabled();
-  await page.locator('#chatgpt-sign-in').click();
+  await page.locator('#quick-login').click();
   await finishLogin(page);
   await expect(page.locator('#model')).toHaveValue('same-model');
   await page.locator('#prompt').fill('Continue the earlier request');
@@ -518,6 +558,7 @@ test('reopens legacy server history and continues it only through browser ChatGP
     ).finishGenerationFixture(),
   );
   await expect(page.locator('#status')).toHaveText('Run complete.');
+  await page.locator('#project-options').click();
   await page.locator('#open-workspace').click();
   await expect(page.locator('#log')).toContainText('Synthetic browser response.');
   const saved = await page.evaluate(async () => {
@@ -544,4 +585,345 @@ test('keeps the signed-out status concise and preserves actionable notices', asy
   await expect(page.locator('#chatgpt-status')).toContainText(
     'Saved accounts could not be loaded.',
   );
+});
+
+test('keeps chat accessible on a phone and closes project and settings overlays', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await openWorkbench(page);
+  await expect(page.locator('#settings')).toBeHidden();
+  await expect(page.locator('#project-sidebar')).toBeHidden();
+  await expect(page.locator('#prompt')).toBeInViewport();
+  await page.locator('#toggle-project').click();
+  await expect(page.locator('#conversation-list')).toBeVisible();
+  await expect(page.locator('#open-workspace')).toBeHidden();
+  await page.locator('#project-options').click();
+  await expect(page.locator('#new-project #open-workspace')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
+  await expect(page.locator('#chatgpt-sign-in')).toBeInViewport();
+  await page.locator('#close-settings').click();
+  await page.getByText('Explore project', { exact: true }).click();
+  await expect(page.locator('#prompt')).toHaveValue(/Explain how/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('keeps configuration in a centered dialog and navigation optional', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 720 });
+  await openWorkbench(page);
+  await expect(page.locator('#project-sidebar')).toBeHidden();
+  await expect(page.locator('#project-sidebar select, #project-sidebar input')).toHaveCount(0);
+  await page.locator('#project-options').click();
+  await expect(page.locator('#new-project #temporary-project')).toBeVisible();
+  await page.locator('#project-access').click();
+  await expect(page.locator('#settings #allow-read')).toBeVisible();
+  await page.locator('#account-tab').click();
+  await expect(page.locator('#chatgpt-sign-in')).toBeVisible();
+  await expect(page.locator('#workspace-settings')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#settings')).toBeHidden();
+  await expect(page.locator('#toggle-tools')).toBeHidden();
+  await expect(page.locator('#runtime, #command, #run-command, #runtime-output')).toHaveCount(0);
+});
+
+test('folder uploads are isolated, failed imports preserve work and ZIPs reopen as copies', async ({
+  page,
+}) => {
+  const folder = await mkdtemp(join(tmpdir(), 'loom-folder-'));
+  try {
+    await writeFile(join(folder, 'hello.txt'), 'original');
+    await openWorkbench(page);
+    const choose = page.locator('#project-options');
+    await choose.click();
+    await page.locator('#folder-input').setInputFiles(folder);
+    await expect(page.locator('#new-project')).toBeHidden();
+    await page.locator('#file-list button').filter({ hasText: 'hello.txt' }).click();
+    await page.locator('#editor').fill('copy');
+    await page.locator('#save-file').click();
+    await expect(page.locator('#status')).toContainText('hello.txt saved.');
+    expect(await readFile(join(folder, 'hello.txt'), 'utf8')).toBe('original');
+    await choose.click();
+    await page.locator('#zip-input').setInputFiles({
+      name: 'invalid.zip',
+      mimeType: 'application/zip',
+      buffer: Buffer.from('bad'),
+    });
+    await expect(page.locator('#project-notice')).toContainText('Could not open');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#editor')).toHaveValue('copy');
+    await choose.click();
+    await page.locator('#project-access').click();
+    const download = page.waitForEvent('download');
+    await page.locator('#export-zip').click();
+    const archive = await (await download).path();
+    await page.locator('#close-settings').click();
+    await choose.click();
+    page.once('dialog', (d) => void d.accept());
+    await page.locator('#zip-input').setInputFiles(archive);
+    await expect(page.locator('#new-project')).toBeHidden();
+    await page.locator('#file-list button').filter({ hasText: 'hello.txt' }).click();
+    await expect(page.locator('#editor')).toHaveValue('copy');
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
+test('cancelling a local folder picker keeps the browser project', async ({ page }) => {
+  await openWorkbench(page);
+  await page.locator('#project-options').click();
+  await page.locator('#browser-project').click();
+  await expect(page.locator('#new-project')).toBeHidden();
+  await page.locator('#new-conversation').click();
+  await expect(page.locator('#conversation-list button')).toHaveCount(1);
+  await page.evaluate(() =>
+    Object.defineProperty(globalThis, 'showDirectoryPicker', {
+      value: () => Promise.reject(new DOMException('cancelled', 'AbortError')),
+    }),
+  );
+  await page.locator('#project-options').click();
+  await page.locator('#open-workspace').click();
+  await expect(page.locator('#project-notice')).toHaveText('Selection cancelled.');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#conversation-list button')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('#project-name')).toHaveText('Browser project');
+  await expect(page.locator('#project-sidebar')).toBeVisible();
+  await expect(page.locator('#conversation-list button')).toHaveCount(1);
+});
+
+test('folder tree distinguishes duplicate filenames and keeps expanded folders after a refresh', async ({
+  page,
+}) => {
+  const root = await mkdtemp(join(tmpdir(), 'loom-tree-'));
+  try {
+    await mkdir(join(root, 'src', 'ui'), { recursive: true });
+    await writeFile(join(root, 'main.txt'), 'outer');
+    await writeFile(join(root, 'src', 'ui', 'main.txt'), 'inner');
+    await openWorkbench(page);
+    await page.locator('#project-options').click();
+    await page.locator('#folder-input').setInputFiles(root);
+    const tree = page.locator('#file-list');
+    const nested = tree.getByTitle('src/ui/main.txt');
+    await expect(tree.locator(':scope > li').first().locator('summary').first()).toHaveText('src');
+    await expect(nested).toBeHidden();
+    await tree.getByTitle('src', { exact: true }).click();
+    await tree.getByTitle('src/ui', { exact: true }).click();
+    await nested.click();
+    await expect(page.locator('#editor')).toHaveValue('inner');
+    await page.locator('#editor').fill('updated');
+    await page.locator('#save-file').click();
+    await expect(page.locator('#status')).toContainText('src/ui/main.txt saved.');
+    page.on('dialog', (d) => void d.accept());
+    await page.locator('#open-settings').click();
+    await page.locator('#workspace-tab').click();
+    await page.locator('#clean-loom').click();
+    await page.locator('#close-settings').click();
+    await expect(nested).toBeVisible();
+    await tree.getByTitle('main.txt', { exact: true }).click();
+    await expect(page.locator('#editor')).toHaveValue('outer');
+    await nested.click();
+    await expect(page.locator('#editor')).toHaveValue('updated');
+    await expect(nested).toHaveAttribute('aria-current', 'true');
+    await page.reload();
+    await expect(nested).toBeVisible();
+    await nested.click();
+    await expect(page.locator('#editor')).toHaveValue('updated');
+    await tree.getByTitle('src', { exact: true }).click();
+    await expect(nested).toBeHidden();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('remembers a permitted folder until forgotten, including on a later visit', async ({
+  page,
+}) => {
+  await installWorkspacePicker(page);
+  await openWorkbench(page);
+  await page.locator('#project-options').click();
+  await page.locator('#open-workspace').click();
+  await expect(page.locator('#file-list')).toContainText('source.txt');
+  const url = page.url();
+  await page.goto('about:blank');
+  await page.goto(url);
+  await expect(page.locator('#project-name')).toBeVisible();
+  await expect(page.locator('#file-list')).toContainText('source.txt');
+  await page.locator('#open-settings').click();
+  await page.locator('#workspace-tab').click();
+  await page.locator('#forget-project').click();
+  await expect(page.locator('#forget-project')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#project-options')).toBeEnabled();
+  await expect(page.locator('#project-sidebar')).toBeHidden();
+});
+test('keeps a local folder visible while browser permission needs a gesture', async ({ page }) => {
+  await installWorkspacePicker(page);
+  await openWorkbench(page);
+  await page.locator('#project-options').click();
+  await page.locator('#open-workspace').click();
+  await expect(page.locator('#file-list')).toContainText('source.txt');
+  await page.addInitScript(() => {
+    Object.defineProperty(FileSystemDirectoryHandle.prototype, 'queryPermission', {
+      value: async () => 'prompt',
+    });
+    Object.defineProperty(FileSystemDirectoryHandle.prototype, 'requestPermission', {
+      value: async () => (navigator.userActivation.isActive ? 'granted' : 'denied'),
+    });
+  });
+  await page.reload();
+  await expect(page.locator('#project-name')).toHaveText('chatgpt-workbench-fixture');
+  await expect(page.locator('#reconnect-project')).toBeVisible();
+  await expect(page.locator('#file-list')).not.toContainText('source.txt');
+  await page.locator('#reconnect-project').click();
+  await expect(page.locator('#file-list')).toContainText('source.txt');
+});
+
+test('restores a read-only project without enabling writes', async ({ page }) => {
+  await installWorkspacePicker(page);
+  await openWorkbench(page);
+  await page.locator('#open-settings').click();
+  await page.locator('#workspace-tab').click();
+  await page.locator('#allow-write').uncheck();
+  await page.locator('#close-settings').click();
+  await page.locator('#project-options').click();
+  await page.locator('#open-workspace').click();
+  await expect(page.locator('#file-list')).toContainText('source.txt');
+  await page.reload();
+  await page.locator('#file-list button').filter({ hasText: 'source.txt' }).click();
+  await expect(page.locator('#editor')).toHaveValue('Original workspace text');
+  await expect(page.locator('#save-file')).toBeDisabled();
+  await expect(page.locator('#allow-write')).not.toBeChecked();
+});
+test('a temporary project expires on reload', async ({ page }) => {
+  await openWorkbench(page);
+  await page.locator('#project-options').click();
+  await page.locator('#temporary-project').click();
+  await expect(page.locator('#new-project')).toBeHidden();
+  await expect(page.locator('#project-name')).toHaveText('Temporary project');
+  await page.reload();
+  await expect(page.locator('#project-options')).toBeEnabled();
+  await expect(page.locator('#project-sidebar')).toBeHidden();
+  await expect(page.locator('#project-name')).toHaveText('No project open');
+});
+
+test('previews Markdown, local images and highlighted files without executing markup', async ({
+  page,
+}) => {
+  const folder = await mkdtemp(join(tmpdir(), 'loom-preview-'));
+  try {
+    await mkdir(join(folder, 'docs'));
+    const fence = String.fromCharCode(96).repeat(3);
+    await writeFile(
+      join(folder, 'docs', 'guide.md'),
+      [
+        '# Examples',
+        '',
+        '| A | B |',
+        '|---|---|',
+        '| 1 | 2 |',
+        '',
+        '![Chart](../chart.svg)',
+        '',
+        '![Remote](https://example.invalid/track.png)',
+        '',
+        '[unsafe](javascript:alert(1))',
+        '',
+        '<script>alert(1)</script>',
+        '',
+        fence + 'python',
+        'print(42)',
+        fence,
+      ].join('\n'),
+    );
+    await writeFile(
+      join(folder, 'chart.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32"><rect width="64" height="32" fill="blue"/></svg>',
+    );
+    await writeFile(join(folder, 'main.js'), 'const answer = 42;');
+    await openWorkbench(page);
+    const external: string[] = [];
+    await page.route('https://example.invalid/**', (route) => {
+      external.push(route.request().url());
+      return route.abort();
+    });
+    await page.locator('#project-options').click();
+    await page.locator('#folder-input').setInputFiles(folder);
+    const tree = page.locator('#file-list');
+    await tree.getByTitle('docs', { exact: true }).click();
+    await tree.getByTitle('docs/guide.md').click();
+    const pane = page.locator('#file-preview');
+    await expect(pane.locator('h2')).toHaveText('Examples');
+    await expect(pane.locator('td')).toHaveCount(2);
+    await expect(pane.locator('script,a')).toHaveCount(0);
+    await expect(pane.locator('img')).toHaveJSProperty('naturalWidth', 64);
+    await expect(pane.locator('.hljs-number')).toHaveText('42');
+    expect(external).toEqual([]);
+    await tree.getByTitle('chart.svg', { exact: true }).click();
+    await expect(pane.locator('img')).toHaveJSProperty('naturalWidth', 64);
+    await expect(page.locator('#save-file')).toBeHidden();
+    await tree.getByTitle('main.js').click();
+    await expect(pane.locator('.hljs-keyword')).toHaveText('const');
+    await page.locator('#toggle-preview').click();
+    await page.locator('#editor').fill('const answer = 43;');
+    await page.locator('#toggle-preview').click();
+    await expect(pane.locator('.hljs-number')).toHaveText('43');
+    await page.locator('#toggle-preview').click();
+    await expect(page.locator('#editor')).toHaveValue('const answer = 43;');
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
+test('gear opens layout and viewer position persists with a narrow screen fallback', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1320, height: 850 });
+  await installWorkspacePicker(page);
+  await openWorkbench(page);
+  await page.locator('#project-options').click();
+  await page.locator('#open-workspace').click();
+  const file = page.locator('#file-list button').filter({ hasText: 'source.txt' });
+  await file.click();
+  await page.locator('#editor').fill('pending draft');
+  const gear = page.getByRole('button', { name: 'Settings', exact: true });
+  const placement = () =>
+    page.evaluate(() => {
+      const rect = (id: string) => {
+        const node = document.querySelector(id);
+        if (!node) throw new Error('Missing layout element ' + id);
+        return node.getBoundingClientRect();
+      };
+      const viewer = rect('#tools'),
+        chat = rect('.conversation-body'),
+        composer = rect('.composer-wrap');
+      return viewer.left >= chat.right
+        ? 'side'
+        : viewer.top >= composer.bottom
+          ? 'bottom'
+          : viewer.bottom <= chat.top
+            ? 'top'
+            : 'overlap';
+    });
+  for (const position of ['bottom', 'top', 'side']) {
+    await gear.click();
+    await expect(page.locator('#layout-settings')).toBeVisible();
+    await expect(page.locator('#chatgpt-direct-settings')).toBeHidden();
+    await page
+      .locator('.layout-options label')
+      .filter({ has: page.locator('input[value="' + position + '"]') })
+      .click();
+    await page.keyboard.press('Escape');
+    await expect.poll(placement).toBe(position);
+    await expect(page.locator('#editor')).toHaveValue('pending draft');
+  }
+  await page.reload();
+  await file.click();
+  await expect.poll(placement).toBe('side');
+  await page.setViewportSize({ width: 390, height: 790 });
+  await expect.poll(placement).toBe('top');
+  await page.setViewportSize({ width: 1320, height: 850 });
+  await expect.poll(placement).toBe('side');
 });

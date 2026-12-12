@@ -203,19 +203,7 @@
         flex: 1 1 auto;
         font-size: 11px;
       }
-      .workspace-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-      }
-      #open-workspace {
-        grid-column: 1 / -1;
-        background: #272e3b;
-        border-color: #3b465a;
-        color: #e0e7fa;
-      }
-      #export-zip {
-        grid-column: 1 / -1;
-      }
+
       .warning {
         margin: 0;
         color: var(--muted);
@@ -375,7 +363,7 @@
       }
       .chat-workspace {
         display: grid;
-        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr);
         min-width: 0;
         min-height: 0;
         overflow: hidden;
@@ -449,9 +437,6 @@
         font-size: 11px;
       }
       .drawer-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-        gap: 18px;
         padding: 12px 28px 20px;
       }
       .drawer-pane {
@@ -470,21 +455,6 @@
         font-family: ui-monospace, monospace;
         font-size: 12px;
         line-height: 1.6;
-      }
-      .runner {
-        display: grid;
-        grid-template-columns: 90px minmax(0, 1fr) auto;
-        gap: 8px;
-        align-content: start;
-        align-items: end;
-      }
-      #run-command {
-        font-size: 12px;
-      }
-      #runtime-output {
-        grid-column: 1 / -1;
-        min-height: 90px;
-        max-height: 180px;
       }
       .conversation-body {
         position: relative;
@@ -934,14 +904,11 @@
           padding: 0 20px;
         }
         .composer-wrap {
-          width: calc(100% - 32px);
+          width: min(778px, calc(100% - 32px));
           margin-bottom: 16px;
         }
         .composer-footer {
           align-items: flex-end;
-        }
-        .drawer-grid {
-          grid-template-columns: 1fr;
         }
         .composer-footer select {
           max-width: 160px;
@@ -1069,12 +1036,6 @@
         .reasoning-control {
           flex-basis: 100%;
         }
-        .runner {
-          grid-template-columns: minmax(0, 1fr) auto;
-        }
-        .runner label:first-child {
-          grid-column: 1 / -1;
-        }
         .empty-steps {
           gap: 6px 14px;
         }
@@ -1088,11 +1049,675 @@
           transition: none !important;
         }
       }
+      header {
+        height: 48px;
+        padding: 0 16px;
+        background: #141519;
+      }
+      .workbench-links,
+      .workbench-nav {
+        gap: 8px;
+      }
+      #open-settings,
+      #toggle-project {
+        display: grid;
+        place-items: center;
+        padding: 7px;
+        border-color: transparent;
+        background: transparent;
+        color: #bcc0cb;
+      }
+      #quick-login {
+        font-size: 12px;
+        padding: 5px 12px;
+      }
+      #new-project,
+      #settings {
+        color: inherit;
+        background: #1a1c22;
+        width: min(440px, 94vw);
+        max-height: 88dvh;
+        border: 1px solid #393d47;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 25px 100px #0008;
+      }
+      #new-project::backdrop,
+      #settings::backdrop {
+        background: #06080c99;
+        backdrop-filter: blur(4px);
+      }
+      #settings .connection-card {
+        padding: 0;
+        background: none;
+        border: 0;
+        gap: 15px;
+      }
+      #settings h2 {
+        font-size: 17px;
+        padding-right: 32px;
+      }
+      #settings .warning,
+      #settings nav,
+      #companion-setup {
+        font-size: 13px;
+      }
+      #settings nav {
+        display: flex;
+        gap: 16px;
+        border-top: 1px solid var(--line);
+        margin-top: 20px;
+        padding-top: 16px;
+      }
+      #close-settings {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        font-size: 21px;
+        border: 0;
+        background: none;
+        padding: 3px 10px;
+      }
+      #companion-setup {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      #companion-setup summary {
+        cursor: pointer;
+      }
+      #companion-setup > :not(summary) {
+        margin-top: 12px;
+      }
+      #connect-companion {
+        margin-left: 10px;
+      }
+      #chatgpt-plan-confirmation:not([hidden]) {
+        position: fixed;
+        top: 56px;
+        right: 16px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        background: #232833;
+        border-radius: 10px;
+        box-shadow: 0 6px 24px #0005;
+        font-size: 12px;
+        max-width: 90vw;
+      }
+      #chatgpt-plan-confirmation p {
+        margin: 0;
+      }
+      main {
+        grid-template-columns: 264px minmax(0, 1fr);
+        height: calc(100% - 48px);
+      }
+      main:has(.sidebar[hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        background: #15161a;
+      }
+      .sidebar-inner {
+        padding: 18px 16px;
+      }
+      .sidebar-section h2 {
+        letter-spacing: 0.04em;
+      }
+      .chat-workspace {
+        background: #101114;
+      }
+      .conversation-header {
+        min-height: 44px;
+        border: 0;
+      }
+      .workspace-drawer:not([open]) {
+        border-bottom: 0;
+      }
+      .starters {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .starters button {
+        background: transparent;
+        color: #b5bac6;
+        border-radius: 20px;
+        padding: 7px 13px;
+        font-size: 12px;
+      }
+      .composer-wrap {
+        background: #1b1d22;
+        border-color: #393c45;
+        border-radius: 18px;
+      }
+      #cancel-run:disabled {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        body {
+          height: 100dvh;
+          overflow: hidden;
+        }
+        main {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          position: relative;
+        }
+        .sidebar {
+          position: absolute;
+          inset: 0 auto 0 0;
+          width: min(86vw, 310px);
+          max-height: none;
+          z-index: 4;
+          box-shadow: 10px 0 38px #0006;
+        }
+        .sidebar-inner {
+          display: flex;
+        }
+        .chat-workspace {
+          height: 100%;
+          min-height: 0;
+        }
+        .experiment-label {
+          display: none;
+        }
+        #log:empty + .empty-state {
+          justify-content: safe center;
+        }
+      }
+      .chat-workspace {
+        grid-template: 'viewer' auto 'chat' minmax(0, 1fr) 'compose' auto / minmax(0, 1fr);
+      }
+      #tools > summary {
+        display: none;
+      }
+      #tools:not([open]) {
+        height: 0;
+      }
+      #toggle-tools,
+      #project-options {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: transparent;
+        border-color: transparent;
+        padding: 6px;
+        color: #b9bfca;
+        font-size: 12px;
+      }
+      #toggle-tools[aria-expanded='true'],
+      header button:hover:not(:disabled) {
+        background: #292c32;
+        color: #fff;
+      }
+      #status {
+        border: 0;
+        margin: 0;
+        padding: 9px 16px 0;
+        max-height: 60px;
+        overflow: auto;
+      }
+      #settings {
+        width: min(540px, 94vw);
+        padding: 24px 26px;
+      }
+      #settings-title {
+        margin: 0 0 16px;
+        font-weight: 550;
+        letter-spacing: -0.03em;
+      }
+      .settings-switch {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: #111318;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+      .settings-switch button {
+        flex: 1;
+        background: transparent;
+        border: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .settings-switch button[aria-pressed='true'] {
+        background: #2c303a;
+        color: #fff;
+        box-shadow: 0 1px 5px #0003;
+      }
+      #settings #connection-heading {
+        font-size: 14px;
+      }
+      #workspace-settings .workspace-actions button {
+        font-size: 13px;
+      }
+      #workspace-settings .workspace-access {
+        margin: 18px 0;
+        padding: 16px 0;
+        border-block: 1px solid var(--line);
+      }
+      #workspace-settings #access-heading {
+        font-size: 13px;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      #workspace-notice {
+        color: var(--muted);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      #clean-loom {
+        font-size: 12px;
+        color: #f2adab;
+        background: transparent;
+      }
+      #settings nav {
+        margin-top: 14px;
+      }
+      @media (max-width: 720px) {
+        header .conversation-status,
+        .workbench-home span {
+          display: none;
+        }
+        header {
+          padding: 0 8px;
+        }
+        .workbench-nav,
+        .workbench-links {
+          gap: 2px;
+        }
+        #quick-login {
+          padding: 5px 6px;
+          font-size: 11px;
+        }
+        #settings {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 365px) {
+        .workbench-home {
+          display: none;
+        }
+      }
+      #new-project {
+        width: min(480px, 94vw);
+        padding: 20px;
+        max-height: 90dvh;
+      }
+      .project-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      #active-project {
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      #export-zip {
+        flex-shrink: 0;
+      }
+      #project-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 550;
+        letter-spacing: -0.03em;
+      }
+      #close-project,
+      #project-access {
+        background: transparent;
+        border: 0;
+        color: #aab1bf;
+        padding: 4px 8px;
+      }
+      #close-project {
+        font-size: 21px;
+      }
+      #project-access {
+        font-size: 12px;
+        margin-top: 12px;
+      }
+      .project-choices {
+        display: grid;
+        gap: 4px;
+        margin-top: 14px;
+      }
+      .project-choices button {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px;
+        text-align: left;
+        background: transparent;
+        border-color: transparent;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .project-choices svg {
+        width: 20px;
+        height: 20px;
+        color: var(--accent);
+      }
+      .project-choices small {
+        display: block;
+        color: #a3aab7;
+        font-size: 12px;
+        font-weight: 400;
+        margin-top: 2px;
+      }
+      #project-notice {
+        margin: 8px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: #edc39e;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 440px) {
+        #new-project {
+          padding: 12px;
+        }
+        .project-choices button {
+          padding: 9px;
+        }
+        header .workbench-home {
+          display: none;
+        }
+      }
+      #file-list ul {
+        list-style: none;
+        padding: 0 0 0 8px;
+        margin: 0 0 0 13px;
+        border-left: 1px solid #30333b;
+      }
+      #file-list summary,
+      #file-list button {
+        display: block;
+        position: relative;
+        cursor: pointer;
+        line-height: 20px;
+        padding: 4px 6px 4px 36px;
+        color: #c3c6d0;
+        border-radius: 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        list-style: none;
+      }
+      #file-list summary::-webkit-details-marker {
+        display: none;
+      }
+      #file-list summary:hover {
+        background: #252b35;
+      }
+      #file-list summary::before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 11px;
+        width: 5px;
+        height: 5px;
+        border-right: 1.5px solid #969da9;
+        border-bottom: 1.5px solid #969da9;
+        transform: rotate(-45deg);
+      }
+      #file-list details[open] > summary::before {
+        transform: rotate(45deg);
+        top: 10px;
+      }
+      #file-list summary::after {
+        content: '';
+        position: absolute;
+        left: 17px;
+        top: 8px;
+        width: 14px;
+        height: 12px;
+        background: #a0b7df;
+        clip-path: polygon(0 0, 40% 0, 55% 18%, 100% 18%, 100% 100%, 0 100%);
+      }
+      #file-list button::before {
+        content: '';
+        position: absolute;
+        left: 19px;
+        top: 8px;
+        width: 8px;
+        height: 10px;
+        border: 1px solid #878f9e;
+        border-radius: 2px;
+      }
+      #file-list button[aria-current='true'] {
+        background: #293348;
+        color: #dce6ff;
+      }
+      #file-list .empty-folder {
+        padding: 4px 12px;
+        font-style: italic;
+      }
+      .project-heading {
+        display: grid;
+        gap: 8px;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+      }
+      #forget-project {
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .file-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .file-toolbar h2 {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      #toggle-preview {
+        font-size: 12px;
+        padding: 4px 10px;
+        flex-shrink: 0;
+      }
+      #file-preview {
+        padding: 12px 16px;
+        min-height: 180px;
+        max-height: 34vh;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        background: #101114;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+      }
+      #file-preview:has(> *) {
+        white-space: normal;
+      }
+      #file-preview > :first-child {
+        margin-top: 0;
+      }
+      .chat-message img,
+      #file-preview img {
+        display: block;
+        max-width: 100%;
+        max-height: 30vh;
+        object-fit: contain;
+        margin: 8px auto;
+      }
+      #file-preview .markdown-code:only-child {
+        border: 0;
+        margin: 0;
+      }
+      #file-preview .markdown-code pre {
+        max-height: none;
+      }
+      :is(#file-preview, .chat-message) table {
+        display: block;
+        overflow: auto;
+        border-collapse: collapse;
+      }
+      :is(#file-preview, .chat-message) :is(td, th) {
+        border: 1px solid #393d47;
+        padding: 5px 10px;
+        text-align: left;
+      }
+      :is(#file-preview, .chat-message) blockquote {
+        margin: 10px 0;
+        padding-left: 14px;
+        border-left: 3px solid #586786;
+        color: #bec6d9;
+      }
+      .hljs-keyword,
+      .hljs-tag,
+      .hljs-selector-tag,
+      .hljs-literal {
+        color: #d7a4ff;
+      }
+      .hljs-string,
+      .hljs-regexp,
+      .hljs-addition {
+        color: #a7dca3;
+      }
+      .hljs-number,
+      .hljs-attr,
+      .hljs-variable,
+      .hljs-symbol {
+        color: #ffbd8b;
+      }
+      .hljs-title,
+      .hljs-name,
+      .hljs-built_in,
+      .hljs-property,
+      .hljs-attribute {
+        color: #86c9ff;
+      }
+      .hljs-comment,
+      .hljs-quote {
+        color: #94a1b9;
+        font-style: italic;
+      }
+      .hljs-deletion {
+        color: #ffa3a3;
+      }
+      #tools {
+        grid-area: viewer;
+        min-width: 0;
+      }
+      .conversation-body {
+        grid-area: chat;
+        min-width: 0;
+      }
+      .composer-wrap {
+        grid-area: compose;
+        min-width: 0;
+      }
+      .chat-workspace[data-viewer='bottom']:has(#tools[open]) {
+        grid-template: 'chat' minmax(0, 1fr) 'compose' auto 'viewer' auto / minmax(0, 1fr);
+      }
+      [data-viewer='bottom'] #tools[open] {
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+      }
+      .chat-workspace[data-viewer='side']:has(#tools[open]) {
+        grid-template: 'chat viewer' minmax(0, 1fr) 'compose viewer' auto / minmax(0, 1fr) minmax(
+            0,
+            46%
+          );
+      }
+      [data-viewer='side'] #tools[open] {
+        max-height: none;
+        min-height: 0;
+        border-left: 1px solid var(--line);
+        border-bottom: 0;
+      }
+      [data-viewer='side'] .drawer-grid {
+        padding: 16px;
+      }
+      [data-viewer='side'] #file-preview {
+        max-height: none;
+      }
+      [data-viewer='side'] #file-preview img {
+        max-height: calc(100dvh - 180px);
+      }
+      [data-viewer='side'] #editor {
+        height: calc(100dvh - 205px);
+      }
+      [data-viewer='side']:has(#tools[open]) .composer-wrap {
+        width: calc(100% - 24px);
+      }
+      [data-viewer='side']:has(#tools[open]) .composer-footer select {
+        max-width: 145px;
+      }
+      #layout-settings fieldset {
+        margin: 0 0 12px;
+        border: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      #layout-settings legend {
+        padding: 0;
+        margin: 0 0 12px;
+        font-weight: 550;
+      }
+      .layout-options {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .layout-options label {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        padding: 14px 0;
+        border: 1px solid #393e49;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #b9bfca;
+        cursor: pointer;
+        position: relative;
+      }
+      .layout-options svg {
+        width: 36px;
+      }
+      .layout-options input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .layout-options label:hover {
+        background: #242932;
+      }
+      .layout-options label:has(:checked) {
+        background: #262f42;
+        border-color: #94aeef;
+        color: #d4e0ff;
+      }
+      .layout-options label:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      @media (max-width: 440px) {
+        .settings-switch button {
+          font-size: 12px;
+          padding: 8px 2px;
+        }
+        .layout-options label {
+          font-size: 12px;
+        }
+      }
     </style>
     <script type="importmap">
       {
         "imports": {
-          "quickjs-emscripten": "https://esm.sh/quickjs-emscripten@0.32.0",
+          "quickjs-emscripten": "./dist/quickjs.js",
           "@webcontainer/api": "https://esm.sh/@webcontainer/api@1.6.4",
           "pyodide": "https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.mjs"
         }
@@ -1102,86 +1727,355 @@
   <body>
     <header>
       <div class="workbench-nav">
+        <button
+          type="button"
+          id="toggle-project"
+          aria-label="Toggle project sidebar"
+          aria-controls="project-sidebar"
+          title="Toggle project sidebar"
+        >
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <rect x="2" y="3" width="16" height="14" rx="2" />
+            <path d="M8 3v14" />
+          </svg>
+        </button>
         <a class="workbench-home" href="./index.html">
           <img src="./assets/loom-mark-compact.png" alt="" width="24" height="24" />
           <span>Loom.js</span>
         </a>
-        <span class="experiment-label">Workbench</span>
+        <button type="button" id="project-options" aria-haspopup="dialog" title="New project">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path
+              d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
+            /></svg
+          >New project
+        </button>
       </div>
       <div class="workbench-links">
-        <a href="./docs.html">Docs</a>
-        <a href="./privacy.html">Privacy</a>
-        <a href="./support.html">Support</a>
+        <div class="conversation-status">
+          <span id="activity-status" data-state="idle">Ready</span>
+          <span id="transport-status" data-mode="direct">ChatGPT</span>
+        </div>
+        <button
+          id="toggle-tools"
+          hidden
+          aria-label="Toggle file viewer"
+          title="Toggle file viewer"
+          aria-expanded="false"
+          aria-controls="tools"
+          type="button"
+        >
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="1.7"
+          >
+            <path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h6" />
+          </svg></button
+        ><button id="quick-login" type="button" hidden>Sign in</button>
+        <button
+          id="open-settings"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label="Settings"
+          title="Settings"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <path
+              stroke-linejoin="round"
+              d="M10 2h4l.6 2.6 1.8.8 2.3-1.3 2.8 3-1.4 2.2.7 1.8 2.2.5v3.2l-2.6.6-.8 1.6 1.1 2.2-2.8 2.5-2.2-1.3-1.8.6-.6 2h-3.5l-.6-2.5-1.8-.8-2.2 1.2-2.6-2.8 1.3-2.2-.7-1.8-2.2-.6v-3.3l2.5-.6.8-1.8-1.2-2.2 2.8-2.6 2.2 1.3 1.6-.7Z"
+              transform="translate(1.2 .7) scale(.9)"
+            />
+            <circle cx="12" cy="12" r="3.6" />
+          </svg>
+        </button>
       </div>
     </header>
-    <main>
-      <aside class="sidebar">
-        <div class="sidebar-inner">
-          <p class="sidebar-title">Your workspace <span>Experimental</span></p>
-          <section
-            id="chatgpt-direct-settings"
-            class="connection-card settings-body"
-            aria-labelledby="connection-heading"
+    <dialog id="new-project" aria-labelledby="project-title">
+      <div class="project-summary">
+        <h2 id="project-title">New project</h2>
+        <button id="close-project" aria-label="Close new project" type="button">×</button>
+      </div>
+      <div class="project-choices">
+        <button id="open-workspace" type="button">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            stroke-linecap="round"
           >
-            <h2 id="connection-heading">Connect your ChatGPT account</h2>
-            <label id="chatgpt-account-settings" hidden>
-              Saved account
-              <select id="chatgpt-account">
-                <option value="">New ChatGPT account</option>
-              </select>
-            </label>
-            <div class="connection-actions">
-              <button id="chatgpt-sign-in" type="button">Continue with ChatGPT</button>
-              <button id="chatgpt-cancel-sign-in" type="button" hidden>Cancel sign-in</button>
-              <button id="chatgpt-sign-out" type="button" hidden disabled>Sign out</button>
-            </div>
-            <p id="chatgpt-status" class="warning" aria-live="polite"></p>
-            <p id="chatgpt-error" class="warning" role="alert" hidden></p>
-            <p class="warning">Sign-in lasts until you reload or close this tab.</p>
-            <p id="chatgpt-local-only" class="warning" hidden>
-              Sign-in is available in the
-              <a href="http://127.0.0.1:4174/example-codex-experimental/workbench.html"
-                >local workbench</a
-              >. Hosted sign-in is not supported yet.
-            </p>
-            <div id="chatgpt-plan-confirmation" hidden>
-              <p>Your ChatGPT plan is connected for this session.</p>
-              <button id="chatgpt-dismiss-confirmation" type="button">Dismiss</button>
-            </div>
-            <a
-              class="usage-link"
-              href="https://chatgpt.com/settings/usage"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Manage usage ↗</a
+            <path d="M3 7V5h6l3 3h9v12H3Z" /></svg
+          ><span
+            >Use a local folder<small>Work directly on files on this computer.</small></span
+          ></button
+        ><button id="import-folder" type="button">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+          ><span
+            >Upload a folder<small>Save a browser copy. Originals stay untouched.</small></span
+          ></button
+        ><button id="import-zip" type="button">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M5 3h14v18H5zM12 3v3m0 3v2m0 3v3" /></svg
+          ><span>Import a ZIP<small>Save an extracted copy in this browser.</small></span></button
+        ><button id="temporary-project" type="button">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M12 5v14M5 12h14" /></svg
+          ><span
+            >Temporary project<small>Start empty. Export before closing or reloading.</small></span
+          ></button
+        ><button id="browser-project" type="button">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M3 4h18v16H3zM3 9h18M6 6.5h.2M9 6.5h.2" /></svg
+          ><span
+            >Browser project<small>Create or reopen the project saved in this browser.</small></span
+          >
+        </button>
+      </div>
+      <input id="folder-input" class="hidden-input" type="file" webkitdirectory multiple />
+      <input id="zip-input" class="hidden-input" type="file" accept=".zip,application/zip" />
+      <p id="project-notice" role="status"></p>
+      <button id="project-access" type="button">Workspace permissions &amp; export</button>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings</h2>
+      <div class="settings-switch">
+        <button type="button" id="layout-tab" aria-controls="layout-settings" aria-pressed="false">
+          Layout
+        </button>
+        <button
+          type="button"
+          id="account-tab"
+          aria-controls="chatgpt-direct-settings"
+          aria-pressed="true"
+        >
+          Account
+        </button>
+        <button
+          type="button"
+          id="workspace-tab"
+          aria-controls="workspace-settings"
+          aria-pressed="false"
+        >
+          Workspace
+        </button>
+      </div>
+      <section id="layout-settings" hidden>
+        <fieldset>
+          <legend>File viewer position</legend>
+          <div class="layout-options">
+            <label
+              ><input type="radio" name="viewer-position" value="side" /><svg
+                viewBox="0 0 32 24"
+                aria-hidden="true"
+              >
+                <rect
+                  x="2"
+                  y="2"
+                  width="28"
+                  height="20"
+                  rx="3"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.5"
+                />
+                <path fill="currentColor" d="M19 5h8v14h-8z" /></svg
+              >Right side</label
+            ><label
+              ><input type="radio" name="viewer-position" value="top" /><svg
+                viewBox="0 0 32 24"
+                aria-hidden="true"
+              >
+                <rect
+                  x="2"
+                  y="2"
+                  width="28"
+                  height="20"
+                  rx="3"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.5"
+                />
+                <path fill="currentColor" d="M5 5h22v6H5z" /></svg
+              >Top</label
+            ><label
+              ><input type="radio" name="viewer-position" value="bottom" /><svg
+                viewBox="0 0 32 24"
+                aria-hidden="true"
+              >
+                <rect
+                  x="2"
+                  y="2"
+                  width="28"
+                  height="20"
+                  rx="3"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.5"
+                />
+                <path fill="currentColor" d="M5 13h22v6H5z" /></svg
+              >Bottom</label
             >
-          </section>
-          <section class="sidebar-section">
-            <h2>Workspace</h2>
-            <div class="settings-body">
-              <label
-                >Project storage
-                <select id="workspace-mode">
-                  <option value="direct">Local folder</option>
-                  <option value="memory">Temporary browser project</option>
-                  <option value="opfs">Persistent browser project</option>
-                </select>
-              </label>
-              <div class="actions workspace-actions">
-                <button id="open-workspace" type="button">Open workspace</button>
-                <button id="import-folder" type="button">Import folder</button>
-                <button id="import-zip" type="button">Import ZIP</button>
-                <button id="export-zip" type="button" disabled>Export ZIP</button>
-              </div>
-              <input id="folder-input" class="hidden-input" type="file" webkitdirectory multiple />
-              <input
-                id="zip-input"
-                class="hidden-input"
-                type="file"
-                accept=".zip,application/zip"
-              />
-            </div>
-          </section>
+          </div>
+        </fieldset>
+        <p class="warning">On narrow screens, the right-side viewer moves above chat.</p>
+      </section>
+      <button id="close-settings" type="button" aria-label="Close settings">×</button>
+      <section
+        id="chatgpt-direct-settings"
+        class="connection-card settings-body"
+        aria-labelledby="connection-heading"
+      >
+        <h2 id="connection-heading">Account &amp; connection</h2>
+        <label id="chatgpt-account-settings" hidden>
+          Saved account
+          <select id="chatgpt-account">
+            <option value="">New ChatGPT account</option>
+          </select>
+        </label>
+        <div class="connection-actions">
+          <button id="chatgpt-sign-in" type="button">Continue with ChatGPT</button>
+          <button id="chatgpt-cancel-sign-in" type="button" hidden>Cancel sign-in</button>
+          <button id="chatgpt-sign-out" type="button" hidden disabled>Sign out</button>
+        </div>
+        <details id="companion-setup">
+          <summary>Loom.js Companion</summary>
+          <p class="warning">
+            Enable the website sign-in helper and approve this site in Companion. Only use an
+            extension you trust. It will handle sign-in redirects and relay model requests with your
+            access token.
+          </p>
+          <details>
+            <summary>Advanced</summary>
+            <label
+              >Companion ID from chrome://extensions
+              <input id="companion-id" autocomplete="off" spellcheck="false" />
+            </label>
+          </details>
+          <a href="./install.html" target="_blank" rel="noopener">Install Companion ↗</a>
+          <button type="button" id="connect-companion">Connect Companion</button>
+          <p class="warning" id="companion-feedback" aria-live="polite"></p>
+        </details>
+        <p id="chatgpt-status" class="warning" aria-live="polite"></p>
+        <p id="chatgpt-error" class="warning" role="alert" hidden></p>
+        <p class="warning">Sign-in lasts until you reload or close this tab.</p>
+        <p id="chatgpt-local-only" class="warning" hidden>
+          Sign-in is available in the
+          <a href="http://127.0.0.1:4174/example-codex-experimental/workbench.html"
+            >local workbench</a
+          >. Other origins require an approved Companion helper.
+        </p>
+        <a
+          class="usage-link"
+          href="https://chatgpt.com/settings/usage"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Manage usage ↗</a
+        >
+      </section>
+      <div id="workspace-settings" hidden>
+        <div class="project-summary">
+          <strong id="active-project">No project open</strong
+          ><button id="export-zip" type="button" disabled>Export ZIP</button>
+        </div>
+        <button id="forget-project" type="button" hidden>Forget on this device</button>
+        <details open class="sidebar-section workspace-access" aria-labelledby="access-heading">
+          <summary id="access-heading">Workspace access</summary>
+          <div class="settings-body">
+            <label class="access-option">
+              <input id="allow-read" type="checkbox" checked />
+              Read project files
+            </label>
+            <label class="access-option">
+              <input id="allow-write" type="checkbox" checked />
+              Modify project files
+            </label>
+            <p id="access-summary">Read and write enabled</p>
+            <p class="warning">These permissions apply to every run in this workspace.</p>
+          </div>
+        </details>
+        <div class="cleanup">
+          <button id="clean-loom" type="button" disabled>Clean .loom</button>
+        </div>
+        <p id="workspace-notice" role="status"></p>
+      </div>
+      <nav>
+        <a href="./docs.html">Docs</a><a href="./privacy.html">Privacy</a
+        ><a href="./support.html">Support</a>
+      </nav>
+    </dialog>
+    <div id="chatgpt-plan-confirmation" hidden>
+      <p>Your ChatGPT plan is connected for this session.</p>
+      <button id="chatgpt-dismiss-confirmation" type="button">Dismiss</button>
+    </div>
+    <main>
+      <aside class="sidebar" id="project-sidebar" hidden>
+        <div class="sidebar-inner">
+          <div class="project-heading">
+            <strong id="project-name">No project open</strong
+            ><button id="reconnect-project" type="button" hidden>Reconnect</button>
+          </div>
           <section class="sidebar-section">
             <h2>Conversations</h2>
             <div class="settings-body">
@@ -1191,67 +2085,34 @@
               <div class="actions conversation-actions">
                 <button id="new-conversation" type="button" disabled>New</button>
                 <button id="delete-conversation" type="button" disabled>Delete</button>
-                <button id="clean-loom" type="button" disabled>Clean .loom</button>
               </div>
             </div>
           </section>
           <section class="sidebar-section">
             <h2>Files</h2>
-            <ul id="file-list">
+            <ul id="file-list" aria-label="Project files">
               <li>No workspace open.</li>
             </ul>
           </section>
-          <details class="sidebar-section workspace-access" aria-labelledby="access-heading">
-            <summary id="access-heading">Workspace access</summary>
-            <div class="settings-body">
-              <label class="access-option">
-                <input id="allow-read" type="checkbox" checked />
-                Read project files
-              </label>
-              <label class="access-option">
-                <input id="allow-write" type="checkbox" checked />
-                Modify project files
-              </label>
-              <p id="access-summary">Read and write enabled</p>
-              <p class="warning">These permissions apply to every run in this workspace.</p>
-            </div>
-          </details>
-          <p id="status" role="status" aria-live="polite">Open a workspace to get started.</p>
         </div>
       </aside>
       <section class="chat-workspace">
-        <div class="conversation-header">
-          <h1>Coding conversation</h1>
-          <div class="conversation-status">
-            <span id="activity-status" data-state="idle">Ready</span>
-            <span id="transport-status" data-mode="direct">ChatGPT</span>
-          </div>
+        <div class="visually-hidden">
+          <h1>Chat</h1>
         </div>
-        <details class="workspace-drawer">
-          <summary>Editor &amp; local tools</summary>
+        <details class="workspace-drawer" id="tools">
+          <summary>File viewer</summary>
           <div class="drawer-grid">
             <div class="drawer-pane">
-              <h2 id="editor-title">Editor</h2>
+              <div class="file-toolbar">
+                <h2 id="editor-title">Editor</h2>
+                <button type="button" id="toggle-preview" hidden>Preview</button>
+              </div>
+              <div id="file-preview" tabindex="0" aria-label="File preview" hidden></div>
               <textarea id="editor" aria-label="File editor" spellcheck="false" disabled></textarea>
               <div class="actions">
                 <button id="save-file" type="button" disabled>Save file</button>
               </div>
-            </div>
-            <div class="drawer-pane runner">
-              <label
-                >Runtime
-                <select id="runtime">
-                  <option value="quickjs">QuickJS</option>
-                  <option value="node">Node.js</option>
-                  <option value="python">Python</option>
-                </select>
-              </label>
-              <label
-                >Command
-                <input id="command" value="quickjs main.js" autocomplete="off" spellcheck="false" />
-              </label>
-              <button id="run-command" type="button" disabled>Run</button>
-              <pre id="runtime-output" role="log" aria-label="Runtime output"></pre>
             </div>
           </div>
         </details>
@@ -1272,19 +2133,24 @@
                 <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 22" />
               </svg>
             </div>
-            <h2>Start with your project</h2>
-            <p>
-              Bring your project and an idea. Explore the code, work through a bug, or build
-              something new.
-            </p>
-            <ol class="empty-steps">
-              <li><span>01</span> Connect ChatGPT</li>
-              <li><span>02</span> Open a workspace</li>
-              <li><span>03</span> Start a conversation</li>
-            </ol>
+            <h2>What are we working on?</h2>
+            <div class="starters">
+              <button
+                type="button"
+                data-prompt="Explain how this project is organized and where to start."
+              >
+                Explore project
+              </button>
+              <button type="button" data-prompt="Help me debug this issue: ">Debug an issue</button>
+              <button type="button" data-prompt="Plan a change to this project: ">
+                Plan a change
+              </button>
+            </div>
           </div>
         </div>
         <div class="composer-wrap">
+          <p id="status" role="status" aria-live="polite">Open a workspace to get started.</p>
+
           <textarea
             id="prompt"
             required
@@ -1305,7 +2171,7 @@
               <label>
                 <span class="visually-hidden">Model</span>
                 <select id="available-models" aria-label="Model">
-                  <option value="">Sign in to choose a model</option>
+                  <option value="">Choose model</option>
                 </select>
               </label>
               <button

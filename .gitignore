@@ -116,3 +116,32 @@ output/playwright/
 
 # Local workbench visual review captures.
 workbench-design-previews/
+
+# Local workbench session archives and browser test profiles
+loom-project*.zip
+.loom-workbench-profile/
+
+# Unpacked Companion test profiles and local review builds
+.loom-companion-profile/
+loom-companion-local*.zip
+
+# Local workbench layout captures
+.loom-layout-checks/
+
+# Local archives for testing the project chooser
+.loom-import-fixtures/
+
+# Scratch projects for manual folder tree checks
+.loom-tree-fixtures/
+
+# Local browser profiles for project restoration tests
+.loom-resume-profile/
+
+# Local file viewer sample projects
+.loom-preview-samples/
+
+# Local agent execution smoke-test projects
+.loom-agent-run-samples/
+
+# Local workbench layout and toolbar test captures
+.loom-viewer-checks/

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -57,6 +58,23 @@ export async function createChatGPTBrowserServer({ root = defaultRoot, port = 41
     if (pathname === '/') {
       response.writeHead(302, { Location: workbench });
       response.end();
+      return;
+    }
+    // Chrome derives an unpacked extension ID from its absolute path on macOS and Linux.
+    // Keep this development hint out of the published site and the direct-only server.
+    if (port === 4173 && root === defaultRoot && pathname === prefix + 'deployment-config.js') {
+      const directory = resolve(projectRoot, 'packages/extension-codex-experimental/dist');
+      const chromeExtensionId = createHash('sha256')
+        .update(directory)
+        .digest('hex')
+        .slice(0, 32)
+        .replace(/[0-9a-f]/gu, (digit) => String.fromCharCode(97 + Number.parseInt(digit, 16)));
+      response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+      response.end(
+        'globalThis.LOOM_DEPLOYMENT_CONFIG=Object.freeze(' +
+          JSON.stringify({ chromeExtensionId, preferCompanion: true, siteOrigin: origin }) +
+          ');',
+      );
       return;
     }
     const relative =

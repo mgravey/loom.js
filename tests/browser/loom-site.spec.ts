@@ -36,7 +36,9 @@ test('presents Loom as a library before linking to the experimental workbench', 
 
   await page.getByRole('link', { name: 'Open workbench' }).click();
   await expect(page).toHaveURL(/workbench\.html$/u);
-  await expect(page.getByRole('heading', { name: 'Coding conversation' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chat', exact: true })).toBeVisible();
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await expect(page.locator('#chatgpt-direct-settings')).toBeVisible();
   await expect(page.locator('#extension-id, #model-provider')).toHaveCount(0);
 });
@@ -110,6 +112,8 @@ test('ignores legacy extension configuration in the ChatGPT-only workbench', asy
   await page.goto(`${browserOrigin}/example-codex-experimental/workbench.html`);
 
   await expect(page.locator('#extension-id, #model-provider')).toHaveCount(0);
+  await page.locator('#open-settings').click();
+  await page.locator('#account-tab').click();
   await expect(page.locator('#chatgpt-direct-settings')).toBeVisible();
   await expect(page.locator('#chatgpt-local-only')).toBeVisible();
   await expect(page.locator('#transport-status')).toHaveAttribute('data-mode', 'direct');

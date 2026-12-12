@@ -14,7 +14,7 @@ import { workspaceRoot } from './built-esm-harness.js';
  * be contacted. The optional host permissions are granted in a copied manifest because a headless
  * test cannot accept Chrome's permission prompt.
  */
-const SITE = 'https://studio.example.test';
+const SITE = 'https://mgravey.com';
 const AUTH = 'https://auth.openai.com';
 const CLIENT = 'oaiapp_extension_helper_fixture';
 const SCOPE = 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct';
@@ -120,21 +120,21 @@ async function launch(): Promise<{
   };
 }
 
-async function approve(context: BrowserContext, enabled: boolean): Promise<void> {
+async function approve(context: BrowserContext, enabled: boolean, granted = true): Promise<void> {
   const worker = context.serviceWorkers()[0];
   await worker?.evaluate(
-    async ({ site, on }) => {
+    async ({ site, on, allow }) => {
       const chrome = (
         globalThis as unknown as {
           chrome: { storage: { local: { set(v: unknown): Promise<void> } } };
         }
       ).chrome;
       await chrome.storage.local.set({
-        'loom.codex-experimental.approved-origins': [site],
+        'loom.codex-experimental.approved-origins': allow ? [site] : [],
         'loom.chatgpt-helper.enabled': on,
       });
     },
-    { site: SITE, on: enabled },
+    { site: SITE, on: enabled, allow: granted },
   );
 }
 
@@ -144,6 +144,8 @@ test('lets an approved HTTPS website sign in with ChatGPT through the Companion'
   const pageRequests: string[] = [];
   const authorized: string[] = [];
   let nonce = '';
+  let workbenchTurns = 0;
+  let testingWorkbench = false;
   try {
     await context.route('http://127.0.0.1:1456/**', async (route) => {
       loopback.push(route.request().url());
@@ -215,6 +217,29 @@ test('lets an approved HTTPS website sign in with ChatGPT through the Companion'
         });
         return;
       }
+      if (testingWorkbench && ++workbenchTurns % 2 === 1) {
+        const tool = request
+          .postDataJSON()
+          .tools[0].tools.find((item: { name: string }) => item.name.endsWith('write-file'));
+        const item = {
+          type: 'function_call',
+          id: 'item-' + String(workbenchTurns),
+          call_id: 'call-' + String(workbenchTurns),
+          namespace: 'loom',
+          name: tool.name,
+          arguments: JSON.stringify({
+            path: 'main.js',
+            content: 'console.log(' + String(workbenchTurns) + ')',
+          }),
+        };
+        await route.fulfill({
+          status: 200,
+          body:
+            `data: ${JSON.stringify({ type: 'response.output_item.done', output_index: 0, item })}\n\n` +
+            `data: ${JSON.stringify({ type: 'response.completed', response: { status: 'completed', output: [item] } })}\n\n`,
+        });
+        return;
+      }
       await route.fulfill({
         status: 200,
         headers: {},
@@ -269,6 +294,72 @@ test('lets an approved HTTPS website sign in with ChatGPT through the Companion'
           .filter((url) => url.startsWith('chrome-extension://') || url.startsWith(AUTH)),
       )
       .toEqual([]);
+    testingWorkbench = true;
+    const root = join(workspaceRoot, 'packages/example-codex-experimental');
+    const base = SITE + '/loom.js/';
+    for (const asset of ['workbench.html', 'dist/main.js']) {
+      await page.route(base + asset, (route) => route.fulfill({ path: join(root, asset) }));
+    }
+    await page.route(base + 'deployment-config.js', (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body:
+          'globalThis.LOOM_DEPLOYMENT_CONFIG=' + JSON.stringify({ chromeExtensionId: extensionId }),
+      }),
+    );
+    await approve(context, false, false);
+    await page.goto(base + 'workbench.html');
+    await expect(page.locator('#settings')).toBeHidden();
+    await expect(page.locator('#quick-login')).toBeHidden();
+    await expect(page.locator('.workbench-links button:visible')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.locator('#account-tab').click();
+    await expect(page.locator('#companion-feedback')).toContainText(SITE);
+    const opened = context.waitForEvent('page');
+    await page.locator('#connect-companion').click();
+    const options = await opened;
+    await expect(options.locator('#pending-origins')).toContainText(SITE);
+    await options.getByRole('button', { name: 'Approve', exact: true }).click();
+    await expect(options.locator('#approved-origins')).toContainText(SITE);
+    await options.locator('#chatgpt-helper-enabled').check();
+    await expect(options.locator('#chatgpt-helper-status')).toContainText('is on');
+    await options.close();
+    await page.bringToFront();
+    await page.evaluate(() => globalThis.dispatchEvent(new Event('focus')));
+    await expect(page.locator('#transport-status')).toHaveAttribute('data-mode', 'relay');
+    await page.reload();
+    await expect(page.locator('#transport-status')).toHaveAttribute('data-mode', 'relay');
+    await expect(page.locator('#run')).toBeDisabled();
+    await page.locator('#quick-login').click();
+    await expect(page.locator('#settings')).toBeHidden();
+    await expect(page.locator('#quick-login')).toBeHidden();
+    await page.locator('#open-settings').click();
+    await page.locator('#account-tab').click();
+    await expect(page.locator('#chatgpt-sign-out')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#settings')).toBeHidden();
+    await expect(page.locator('#model')).toHaveValue('fixture-model');
+    await page.locator('#project-options').click();
+    await page.locator('#temporary-project').click();
+    await expect(page.locator('#new-project')).toBeHidden();
+    for (const turn of [1, 3, 5]) {
+      await page.locator('#prompt').fill('Write version ' + String(turn));
+      await page.locator('#run').click();
+      await expect.poll(() => workbenchTurns).toBe(turn + 1);
+      await expect(page.locator('#status')).toHaveText('Run complete.');
+      if (turn === 1)
+        await page.locator('#file-list button').filter({ hasText: 'main.js' }).click();
+      if (turn === 5) break;
+      await expect(page.locator('#editor')).toHaveValue('console.log(' + String(turn) + ')');
+      if (turn === 3) {
+        await page.locator('#toggle-preview').click();
+        await page.locator('#editor').fill('my draft');
+      }
+    }
+    await expect(page.locator('#editor')).toHaveValue('my draft');
+    await page.locator('#save-file').click();
+    await expect(page.locator('#status')).toContainText('File changed');
+    expect(loopback).toEqual([]);
   } finally {
     await cleanup();
   }

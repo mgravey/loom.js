@@ -186,6 +186,8 @@ for (const blockedDiscovery of [false, true]) {
           throw new Error('Old Codex backend used.');
         });
         await page.goto(url);
+        await page.locator('#open-settings').click();
+        await page.locator('#account-tab').click();
         await expect(page.locator('#model-provider')).toHaveCount(0);
         await expect(page.locator('#extension-id')).toHaveCount(0);
         await expect(page.locator('#chatgpt-account')).toBeHidden();
@@ -222,8 +224,9 @@ for (const blockedDiscovery of [false, true]) {
         await expect(page.locator('#available-models')).not.toContainText('Hidden fixture');
         await expect(page.locator('#model')).toHaveValue('fixture-visible');
         await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
-        await page.locator('#workspace-mode').selectOption('memory');
-        await page.locator('#open-workspace').click();
+        await page.locator('#project-options').click();
+        await page.locator('#temporary-project').click();
+        await expect(page.locator('#new-project')).toBeHidden();
         await page.locator('#prompt').fill('Reply with Browser-only login test OK.');
         await page.locator('#run').click();
         await expect(page.locator('#log')).toContainText('Browser-only login test OK.');
@@ -246,10 +249,14 @@ for (const blockedDiscovery of [false, true]) {
         expect(JSON.stringify(localRequests)).not.toContain('fixture-browser-refresh-token');
         expect(output).not.toContain('fixture-authorization-code');
 
+        await page.locator('#open-settings').click();
+        await page.locator('#account-tab').click();
         await page.getByRole('button', { name: 'Sign out', exact: true }).click();
         await expect.poll(() => revoked).toBe(true);
         await expect(page.locator('#run')).toBeDisabled();
         await page.reload();
+        await page.locator('#open-settings').click();
+        await page.locator('#account-tab').click();
         await expect(
           page.getByRole('button', { name: 'Continue with ChatGPT', exact: true }),
         ).toBeVisible();

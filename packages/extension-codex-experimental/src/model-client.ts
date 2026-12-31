@@ -1,5 +1,5 @@
-// Catalogue and generation requests identify the same Companion client.
-export const CODEX_MODEL_CLIENT_VERSION = '0.2.2';
+// Identify the actual extension release in Options and on all outgoing requests.
+export const COMPANION_VERSION = '0.2.3';
 export const CODEX_MODEL_ORIGINATOR = 'loom_extension_experiment';
 
 const reasoningEfforts = [
@@ -23,6 +23,6 @@ export function codexModelHeaders(accessToken: string, accountId: string) {
     Authorization: `Bearer ${accessToken}`,
     'ChatGPT-Account-ID': accountId,
     originator: CODEX_MODEL_ORIGINATOR,
-    version: `loom.js/${CODEX_MODEL_CLIENT_VERSION}`,
+    version: `loom.js/${COMPANION_VERSION}`,
   };
 }

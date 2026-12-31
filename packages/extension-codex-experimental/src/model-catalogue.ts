@@ -9,7 +9,6 @@ import {
 import type { CodexAccountRoutingStore } from './account-routing.js';
 import type { CodexModelCatalogueFetch } from './chrome-contracts.js';
 import {
-  CODEX_MODEL_CLIENT_VERSION,
   codexModelHeaders,
   isCodexReasoningEffort,
   type CodexReasoningEffort,
@@ -17,8 +16,11 @@ import {
 
 export const CODEX_MODELS_PROTOCOL = 'loom/codex-models-experimental';
 export const CODEX_MODELS_VERSION = 1;
+// Codex filters the catalogue by client compatibility. Pin the schema we parse
+// separately from Companion's release number, which identifies Loom in headers.
+const CODEX_CATALOGUE_VERSION = '0.180.0';
 const MODELS_URL =
-  'https://chatgpt.com/backend-api/codex/models?client_version=' + CODEX_MODEL_CLIENT_VERSION;
+  'https://chatgpt.com/backend-api/codex/models?client_version=' + CODEX_CATALOGUE_VERSION;
 const REQUEST_ID = /^[a-zA-Z0-9._:-]{1,256}$/u;
 const MODEL_ID = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/u;
 const MAXIMUM_MODELS = 256;

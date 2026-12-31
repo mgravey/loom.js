@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Loom.js Companion",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "minimum_chrome_version": "116",
   "description": "Authenticates Loom sessions and relays model requests only when direct browser access fails.",
   "icons": {

@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
+
 import { ExtensionBrokerError } from '@mgravey/loom-extension';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CodexModelCatalogueFetch } from '../src/chrome-contracts.js';
 import { createCodexModelCatalogueListener } from '../src/model-catalogue.js';
+import { COMPANION_VERSION } from '../src/model-client.js';
 
 const request = {
   protocol: 'loom/codex-models-experimental',
@@ -45,6 +48,15 @@ function fixture() {
 
 describe('Codex model catalogue', () => {
   afterEach(() => vi.useRealTimers());
+
+  it('identifies the installed Companion independently of the Codex catalogue version', () => {
+    for (const file of ['manifest.json', 'package.json']) {
+      const metadata: unknown = JSON.parse(
+        readFileSync(new URL('../' + file, import.meta.url), 'utf8'),
+      );
+      expect(metadata).toMatchObject({ version: COMPANION_VERSION });
+    }
+  });
 
   it('uses fixed account-routed GET and exposes only visible, distinct models in provider order', async () => {
     const { send, fetchRequest, tokenService } = fixture();
@@ -100,14 +112,14 @@ describe('Codex model catalogue', () => {
     });
     expect(tokenService.getAccessToken).toHaveBeenCalledWith('openai/codex-experimental');
     expect(fetchRequest).toHaveBeenCalledExactlyOnceWith(
-      'https://chatgpt.com/backend-api/codex/models?client_version=0.2.2',
+      'https://chatgpt.com/backend-api/codex/models?client_version=0.180.0',
       {
         method: 'GET',
         headers: {
           Authorization: 'Bearer test-access-token',
           'ChatGPT-Account-ID': account,
           originator: 'loom_extension_experiment',
-          version: 'loom.js/0.2.2',
+          version: `loom.js/${COMPANION_VERSION}`,
           Accept: 'application/json',
         },
         cache: 'no-store',
@@ -199,6 +211,7 @@ describe('Codex model catalogue', () => {
       { type: 'generate' },
       { providerId: 'other' },
       { url: 'https://other.example' },
+      { client_version: '0.2.2' },
       { headers: {} },
       { accountId: 'other' },
       { body: 'private' },

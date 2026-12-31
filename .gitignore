@@ -37,6 +37,7 @@ codex-transport-traces/
 *.codex-transport-trace.json
 # Local Companion model and reasoning-level captures may include account-specific metadata.
 *.codex-models.json
+*.codex-catalogue.json
 *.openai-response.json
 openai-response-dumps/
 # Direct local/LAN model captures can contain prompts, tool results, and private endpoints.

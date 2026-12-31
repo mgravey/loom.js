@@ -2,6 +2,12 @@
 
 This project follows a milestone changelog alongside Changesets for public package versioning.
 
+## 0.2.3 — Codex model discovery
+
+- Fixed an empty model picker on connected websites. Companion uses the Codex catalogue
+  compatibility version for model discovery and keeps its own release number in the Loom
+  request header and Options. The website cannot set the catalogue version.
+
 ## 0.2.2 — Companion model discovery and reasoning effort
 
 - Approved origins can request visible Codex model IDs, labels and reasoning levels in provider order through

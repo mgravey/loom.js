@@ -201,6 +201,8 @@ The unpacked Companion also supports
 approved site can request visible model IDs, labels and reasoning levels for the signed-in account.
 Companion keeps the credentials and full catalogue private during discovery. Reload the unpacked
 extension and check its version in Options. Select the model and effort on the connected website.
+If Companion 0.2.2 connects but lists no models, update to 0.2.3 and refresh models on the website.
+Model discovery now uses a separate Codex catalogue compatibility version.
 
 The workbench can instead select a direct OpenAI-compatible server. That path discovers models from
 `GET /v1/models`, sends the portable tool-capable request subset to `POST /v1/responses`, and

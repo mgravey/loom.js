@@ -8,6 +8,7 @@ import {
 import { CODEX_EXPERIMENTAL_CONFIGURATION } from './composition.js';
 import { createCodexCredentialPersistence } from './credential-persistence.js';
 import { runManualDeviceAuthorization } from './manual-authorization.js';
+import { CODEX_MODEL_CLIENT_VERSION } from './model-client.js';
 import { createCodexOriginAccessStore } from './origin-access.js';
 import { createCodexExperimentSettings, type CodexCredentialPersistenceMode } from './settings.js';
 
@@ -42,6 +43,8 @@ const ready = Promise.all([
   credentialPersistence.initialize(),
   originAccessStore.initialize(),
 ]).then(() => undefined);
+requiredElement<HTMLElement>(host.document, 'companion-version').textContent =
+  'Version ' + CODEX_MODEL_CLIENT_VERSION;
 const enabled = requiredElement<HTMLInputElement>(host.document, 'enabled');
 const remember = requiredElement<HTMLButtonElement>(host.document, 'remember');
 const browserAuthorize = requiredElement<HTMLButtonElement>(host.document, 'browser-authorize');

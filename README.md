@@ -198,9 +198,9 @@ response bodies and headers remain extension-owned. Streamed `error`, `response.
 
 The unpacked Companion also supports
 [Codex model discovery](./packages/extension-codex-experimental/README.md#codex-model-discovery). An
-approved site can request visible model IDs and labels for the signed-in account. The extension
-keeps the credentials and full catalogue private during discovery. Rebuild and reload the unpacked
-extension before using this message.
+approved site can request visible model IDs, labels and reasoning levels for the signed-in account.
+Companion keeps the credentials and full catalogue private during discovery. Reload the unpacked
+extension and check its version in Options. Select the model and effort on the connected website.
 
 The workbench can instead select a direct OpenAI-compatible server. That path discovers models from
 `GET /v1/models`, sends the portable tool-capable request subset to `POST /v1/responses`, and

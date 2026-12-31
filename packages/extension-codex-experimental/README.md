@@ -16,7 +16,8 @@ strictly matching Companion `end-ack` before disconnecting the Port. A one-secon
 the Port for compatibility with older Companion versions. Disconnect before `end` still cancels the
 provider request; the fallback runs only after the response has already been delivered as complete.
 
-The current Chrome extension release version is `0.2.0`.
+The unpacked extension is version `0.2.2`. Reload it in `chrome://extensions` and check the version
+at the top of Options. Choose the model and reasoning effort on the approved website.
 
 It remains an unsupported ChatGPT/Codex compatibility experiment. Chrome Web Store packaging does
 not make the provider integration supported or authorized. Do not submit it publicly until the
@@ -101,8 +102,11 @@ const result = await chrome.runtime.sendMessage(extensionId, {
 ```
 
 Check the protocol, version, `type: 'modelsResult'`, and matching `requestId` before using the
-reply. A successful reply has `ok: true` and a `models` array of `{ id, label }` pairs. An empty
-array means there are no visible entries. A failed reply has `ok: false` and an `error.code` of
+reply. A successful reply has `ok: true` and a `models` array of `{ id, label }` entries. Each entry
+also contains a bounded `reasoningEfforts` list and may include a `defaultReasoningEffort`. The
+extension accepts known effort values for both generation and context compaction. Show only the
+levels returned for the selected model. Older builds accept only `medium`. An empty model array
+means there are no visible entries. A failed reply has `ok: false` and an `error.code` of
 `UNAUTHORIZED_REQUEST`, `AUTHENTICATION_REQUIRED`, `INVALID_REQUEST`, or `UNAVAILABLE`. Older
 Companion builds may return an unrelated protocol or no reply.
 

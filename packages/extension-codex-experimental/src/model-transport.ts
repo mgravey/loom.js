@@ -7,7 +7,7 @@ import {
 import type { CodexAccountRoutingStore } from './account-routing.js';
 import type { CodexExternalPort, CodexModelFetch } from './chrome-contracts.js';
 import { DEVELOPMENT_ALLOWED_ORIGINS } from './composition.js';
-import { codexModelHeaders } from './model-client.js';
+import { codexModelHeaders, isCodexReasoningEffort } from './model-client.js';
 
 export const CODEX_MODEL_PORT_NAME = 'loom/codex-model-experimental/v1' as const;
 export const CODEX_MODEL_TRANSPORT_PROTOCOL = 'loom/codex-model-experimental' as const;
@@ -284,7 +284,7 @@ function normalizedRequestBody(
     body.tool_choice !== 'auto' ||
     typeof body.parallel_tool_calls !== 'boolean' ||
     !isRecord(body.reasoning) ||
-    body.reasoning.effort !== 'medium' ||
+    !isCodexReasoningEffort(body.reasoning.effort) ||
     body.stream !== true ||
     body.store !== false ||
     !Array.isArray(body.include) ||
@@ -368,7 +368,7 @@ function normalizedCompactionBody(
     !Array.isArray(body.tools) ||
     typeof body.parallel_tool_calls !== 'boolean' ||
     !isRecord(body.reasoning) ||
-    body.reasoning.effort !== 'medium' ||
+    !isCodexReasoningEffort(body.reasoning.effort) ||
     !isRecord(body.text) ||
     Object.keys(body.text).some((key) => key !== 'verbosity') ||
     body.text.verbosity !== 'low'

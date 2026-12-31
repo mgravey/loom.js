@@ -109,7 +109,10 @@
         <div id="brand-animation" class="brand-logo" aria-hidden="true">
           <img class="brand-fallback" src="icons/icon128.png" alt="" width="128" height="128" />
         </div>
-        <h1>Loom.js Companion</h1>
+        <div>
+          <h1>Loom.js Companion</h1>
+          <small id="companion-version"></small>
+        </div>
       </header>
       <p class="warning">
         This integration is unsupported and may stop working without notice. It is not enabled by
@@ -163,7 +166,8 @@
         <p>
           A website must be permitted by the extension manifest and explicitly approved here before
           it can request a short-lived access token or list available models. For a model list, the
-          extension contacts <code>chatgpt.com</code> and returns only visible model IDs and names.
+          extension contacts <code>chatgpt.com</code> and returns visible model IDs, names and
+          supported reasoning levels. Choose the model and reasoning level on the connected website.
           Approval applies to the exact origin, including scheme and port, and remains until revoked
           or the experiment is disabled.
         </p>

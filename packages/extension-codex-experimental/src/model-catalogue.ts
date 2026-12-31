@@ -8,7 +8,12 @@ import {
 
 import type { CodexAccountRoutingStore } from './account-routing.js';
 import type { CodexModelCatalogueFetch } from './chrome-contracts.js';
-import { CODEX_MODEL_CLIENT_VERSION, codexModelHeaders } from './model-client.js';
+import {
+  CODEX_MODEL_CLIENT_VERSION,
+  codexModelHeaders,
+  isCodexReasoningEffort,
+  type CodexReasoningEffort,
+} from './model-client.js';
 
 export const CODEX_MODELS_PROTOCOL = 'loom/codex-models-experimental';
 export const CODEX_MODELS_VERSION = 1;
@@ -31,6 +36,8 @@ interface CatalogueOptions {
 interface Model {
   readonly id: string;
   readonly label: string;
+  readonly reasoningEfforts: readonly CodexReasoningEffort[];
+  readonly defaultReasoningEffort?: CodexReasoningEffort;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -43,6 +50,26 @@ export function isCodexModelCatalogueRequest(value: unknown): value is Readonly<
   readonly protocol: typeof CODEX_MODELS_PROTOCOL;
 } {
   return isRecord(value) && value.protocol === CODEX_MODELS_PROTOCOL;
+}
+
+// Only forward known identifiers. Descriptions can contain provider-specific text.
+function reasoningOptions(entry: Readonly<Record<string, unknown>>) {
+  const efforts = new Set<CodexReasoningEffort>();
+  const levels = entry.supported_reasoning_levels;
+  if (Array.isArray(levels)) {
+    for (const preset of levels.slice(0, 32)) {
+      const effort: unknown = isRecord(preset) ? preset.effort : preset;
+      if (isCodexReasoningEffort(effort)) efforts.add(effort);
+    }
+  }
+  const preferred = entry.default_reasoning_level;
+  if (isCodexReasoningEffort(preferred) && efforts.size === 0) efforts.add(preferred);
+  return {
+    reasoningEfforts: [...efforts],
+    ...(isCodexReasoningEffort(preferred) && efforts.has(preferred)
+      ? { defaultReasoningEffort: preferred }
+      : {}),
+  };
 }
 
 function visibleModels(value: unknown, accountId: string, token: string): readonly Model[] {
@@ -62,7 +89,7 @@ function visibleModels(value: unknown, accountId: string, token: string): readon
       !isPrivate(name)
         ? name.trim() || id
         : id;
-    models.push({ id, label });
+    models.push({ id, label, ...reasoningOptions(entry) });
     seen.add(id);
     if (models.length === MAXIMUM_MODELS) break;
   }

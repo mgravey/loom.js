@@ -46,7 +46,7 @@ function fixture() {
 describe('Codex model catalogue', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('uses fixed account-routed GET and exposes only visible, distinct ID/label pairs in provider order', async () => {
+  it('uses fixed account-routed GET and exposes only visible, distinct models in provider order', async () => {
     const { send, fetchRequest, tokenService } = fixture();
     const listed = { visibility: 'list' };
     const catalogue = {
@@ -93,21 +93,21 @@ describe('Codex model catalogue', () => {
       ...envelope,
       ok: true,
       models: [
-        { id: 'z-2.0', label: 'Démo' },
-        { id: 'first:choice_v1', label: 'first:choice_v1' },
-        ...['n', 'q', 'r', 's', 't'].map((id) => ({ id, label: id })),
+        { id: 'z-2.0', label: 'Démo', reasoningEfforts: [] },
+        { id: 'first:choice_v1', label: 'first:choice_v1', reasoningEfforts: [] },
+        ...['n', 'q', 'r', 's', 't'].map((id) => ({ id, label: id, reasoningEfforts: [] })),
       ],
     });
     expect(tokenService.getAccessToken).toHaveBeenCalledWith('openai/codex-experimental');
     expect(fetchRequest).toHaveBeenCalledExactlyOnceWith(
-      'https://chatgpt.com/backend-api/codex/models?client_version=0.2.0',
+      'https://chatgpt.com/backend-api/codex/models?client_version=0.2.2',
       {
         method: 'GET',
         headers: {
           Authorization: 'Bearer test-access-token',
           'ChatGPT-Account-ID': account,
           originator: 'loom_extension_experiment',
-          version: 'loom.js/0.2.0',
+          version: 'loom.js/0.2.2',
           Accept: 'application/json',
         },
         cache: 'no-store',
@@ -116,6 +116,60 @@ describe('Codex model catalogue', () => {
         signal: expect.any(AbortSignal),
       },
     );
+  });
+
+  it('limits reasoning metadata to supported identifiers and a valid default for each model', async () => {
+    const { send, fetchRequest } = fixture();
+    const listed = { visibility: 'list' };
+    fetchRequest.mockResolvedValue(
+      Response.json({
+        models: [
+          {
+            ...listed,
+            slug: 'a',
+            supported_reasoning_levels: [
+              { effort: 'low', description: 'private' },
+              { effort: 'high' },
+              'high',
+              { effort: 'xhigh' },
+              null,
+              'invalid',
+              { effort: credential.accessToken },
+            ],
+            default_reasoning_level: 'high',
+          },
+          {
+            ...listed,
+            slug: 'b',
+            supported_reasoning_levels: ['none', 'minimal'],
+            default_reasoning_level: 'high',
+          },
+          { ...listed, slug: 'c', default_reasoning_level: 'medium' },
+          {
+            ...listed,
+            slug: 'd',
+            supported_reasoning_levels: [{ effort: 'invented' }],
+            default_reasoning_level: account,
+          },
+          { slug: 'hidden', visibility: 'hide', default_reasoning_level: 'high' },
+        ],
+      }),
+    );
+    await expect(send()).resolves.toEqual({
+      ...envelope,
+      ok: true,
+      models: [
+        {
+          id: 'a',
+          label: 'a',
+          reasoningEfforts: ['low', 'high', 'xhigh'],
+          defaultReasoningEffort: 'high',
+        },
+        { id: 'b', label: 'b', reasoningEfforts: ['none', 'minimal'] },
+        { id: 'c', label: 'c', reasoningEfforts: ['medium'], defaultReasoningEffort: 'medium' },
+        { id: 'd', label: 'd', reasoningEfforts: [] },
+      ],
+    });
   });
 
   it('bounds the reply and preserves a valid empty result', async () => {
@@ -130,7 +184,9 @@ describe('Codex model catalogue', () => {
     await expect(send()).resolves.toEqual({
       ...envelope,
       ok: true,
-      models: models.slice(0, 256).map(({ slug }) => ({ id: slug, label: slug })),
+      models: models
+        .slice(0, 256)
+        .map(({ slug }) => ({ id: slug, label: slug, reasoningEfforts: [] })),
     });
     await expect(send()).resolves.toEqual({ ...envelope, ok: true, models: [] });
   });

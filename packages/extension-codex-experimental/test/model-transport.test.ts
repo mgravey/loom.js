@@ -81,6 +81,7 @@ function port(): {
 
 function request(
   wireProtocol: 'classic' | 'responses-lite' = 'classic',
+  effort: unknown = 'medium',
 ): Readonly<Record<string, unknown>> {
   const tools: readonly unknown[] = [];
   const input =
@@ -108,10 +109,7 @@ function request(
       input,
       tool_choice: 'auto',
       parallel_tool_calls: wireProtocol === 'classic',
-      reasoning:
-        wireProtocol === 'classic'
-          ? { effort: 'medium' }
-          : { effort: 'medium', context: 'all_turns' },
+      reasoning: wireProtocol === 'classic' ? { effort } : { effort, context: 'all_turns' },
       stream: true,
       store: false,
       include: ['reasoning.encrypted_content'],
@@ -120,7 +118,7 @@ function request(
   });
 }
 
-function compactRequest(): Readonly<Record<string, unknown>> {
+function compactRequest(effort: unknown = 'medium'): Readonly<Record<string, unknown>> {
   return Object.freeze({
     protocol: CODEX_MODEL_TRANSPORT_PROTOCOL,
     version: CODEX_MODEL_TRANSPORT_VERSION,
@@ -135,7 +133,7 @@ function compactRequest(): Readonly<Record<string, unknown>> {
       instructions: 'Preserve decisions.',
       tools: [],
       parallel_tool_calls: false,
-      reasoning: { effort: 'medium', context: 'all_turns' },
+      reasoning: { effort, context: 'all_turns' },
       text: { verbosity: 'low' },
     }),
   });
@@ -288,7 +286,7 @@ describe('experimental Codex extension model transport', () => {
       authorizer: { assertAuthorized: vi.fn() },
     })(externalPort.value);
 
-    externalPort.send(request('responses-lite'));
+    externalPort.send(request('responses-lite', 'xhigh'));
     await vi.waitFor(() =>
       expect(externalPort.messages).toContainEqual({ type: 'end', requestId: 'request-1' }),
     );
@@ -296,6 +294,7 @@ describe('experimental Codex extension model transport', () => {
     expect(fetchRequest).toHaveBeenCalledWith(
       CODEX_RESPONSES_ENDPOINT,
       expect.objectContaining({
+        body: expect.stringContaining('"effort":"xhigh"'),
         headers: expect.objectContaining({
           'x-openai-internal-codex-responses-lite': 'true',
         }),
@@ -329,7 +328,7 @@ describe('experimental Codex extension model transport', () => {
       authorizer: { assertAuthorized: vi.fn() },
     })(externalPort.value);
 
-    externalPort.send(compactRequest());
+    externalPort.send(compactRequest('low'));
     await vi.waitFor(() =>
       expect(externalPort.messages).toContainEqual({
         type: 'end',
@@ -347,7 +346,10 @@ describe('experimental Codex extension model transport', () => {
       string,
       unknown
     >;
-    expect(sentBody).toMatchObject({ prompt_cache_key: 'session-1' });
+    expect(sentBody).toMatchObject({
+      prompt_cache_key: 'session-1',
+      reasoning: { effort: 'low', context: 'all_turns' },
+    });
     expect(sentBody).not.toHaveProperty('client_metadata');
     expect(externalPort.messages).toContainEqual({
       type: 'chunk',
@@ -527,6 +529,35 @@ describe('experimental Codex extension model transport', () => {
     expect(externalPort.listenerCount()).toBe(0);
     expect(diagnostics.filter((event) => event.event === 'port.disconnected')).toHaveLength(1);
     expect(diagnostics.filter((event) => event.event === 'request.failed')).toHaveLength(1);
+  });
+
+  it('refuses arbitrary reasoning values before any provider request', async () => {
+    const fetchRequest = vi.fn<CodexModelFetch>();
+    for (const invalid of ['unlimited', null, { effort: 'high' }, 12]) {
+      for (const body of [
+        request('classic', invalid),
+        request('responses-lite', invalid),
+        compactRequest(invalid),
+      ]) {
+        const externalPort = port();
+        createCodexModelPortListener({
+          providerId: 'openai/codex-experimental',
+          tokenService: tokenService(),
+          accountRoutingStore: routingStore(),
+          fetchRequest,
+          authorizer: { assertAuthorized: vi.fn() },
+        })(externalPort.value);
+        externalPort.send(body);
+        await vi.waitFor(() =>
+          expect(externalPort.messages[0]).toMatchObject({
+            type: 'error',
+            stage: 'validation',
+            code: 'INVALID_REQUEST',
+          }),
+        );
+      }
+    }
+    expect(fetchRequest).not.toHaveBeenCalled();
   });
 
   it('rejects bodies that could retain a provider response', async () => {

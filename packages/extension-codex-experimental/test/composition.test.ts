@@ -193,7 +193,7 @@ describe('Codex experimental extension composition', () => {
         ...request,
         type: 'modelsResult',
         ok: true,
-        models: [{ id: 'm', label: 'm' }],
+        models: [{ id: 'm', label: 'm', reasoningEfforts: [] }],
       });
       expect(fetchRequest).toHaveBeenCalledTimes(2);
       expect(fetchRequest.mock.calls[1]?.[1]?.headers).toMatchObject({

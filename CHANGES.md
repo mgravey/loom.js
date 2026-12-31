@@ -2,13 +2,15 @@
 
 This project follows a milestone changelog alongside Changesets for public package versioning.
 
-## Unreleased — Companion model discovery
+## 0.2.2 — Companion model discovery and reasoning effort
 
-- Approved origins can request visible Codex model IDs and labels in provider order through
+- Approved origins can request visible Codex model IDs, labels and reasoning levels in provider order through
   `loom/codex-models-experimental` version 1. Companion keeps the account ID, credentials and raw
   provider response inside the extension for this request.
 - Model discovery uses the existing Codex host permission, checks origin approval and sign-in again
   before replying, and limits response size and request duration.
+- The extension accepts selectable reasoning effort for generation and context compaction. Options
+  displays the unpacked build version so users can verify a reload.
 
 ## 0.2.1 — Codex transport terminal handshake
 

@@ -35,6 +35,8 @@ packages/*/*.zip
 # Port-protocol debug captures may contain streamed model responses and request identifiers.
 codex-transport-traces/
 *.codex-transport-trace.json
+# Local Companion model discovery captures may include account-specific metadata.
+*.codex-models.json
 *.openai-response.json
 openai-response-dumps/
 # Direct local/LAN model captures can contain prompts, tool results, and private endpoints.

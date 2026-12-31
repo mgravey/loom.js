@@ -84,6 +84,34 @@ or active-tab access. The options and bundled privacy-page headings play the ful
 Lottie weave once, then hold on its final frame. Reduced-motion preferences and rendering failures
 retain the compact 128px PNG fallback.
 
+## Codex model discovery
+
+After rebuilding the unpacked extension, select **Reload** in `chrome://extensions` and refresh the
+approved website. An approved site can list the models visible to the signed-in account with a
+single external message. Use the ID of the installed Companion as `extensionId`.
+
+```js
+const requestId = crypto.randomUUID();
+const result = await chrome.runtime.sendMessage(extensionId, {
+  protocol: 'loom/codex-models-experimental',
+  version: 1,
+  type: 'listModels',
+  requestId,
+});
+```
+
+Check the protocol, version, `type: 'modelsResult'`, and matching `requestId` before using the
+reply. A successful reply has `ok: true` and a `models` array of `{ id, label }` pairs. An empty
+array means there are no visible entries. A failed reply has `ok: false` and an `error.code` of
+`UNAUTHORIZED_REQUEST`, `AUTHENTICATION_REQUIRED`, `INVALID_REQUEST`, or `UNAVAILABLE`. Older
+Companion builds may return an unrelated protocol or no reply.
+
+Companion checks the manifest, exact site approval, and active account. It fetches the Codex
+catalogue at a fixed URL with a 15-second deadline and an 8 MiB response limit. Only entries with
+`visibility: 'list'` qualify. The first 256 distinct valid slugs retain provider order. A missing or
+invalid display name falls back to the slug. This message never returns credentials, account IDs,
+provider instructions, or raw errors. The extension neither stores nor logs the catalogue.
+
 ## Connect the local workbench
 
 ```sh
@@ -176,7 +204,7 @@ ZIP inventory, checksum, promotional image, and screenshot before every dashboar
 | `declarativeNetRequest`                   | Install one exact, temporary, tab-scoped redirect from the registered localhost OAuth callback to the extension callback page.                                                                                                       |
 | `http://localhost:1455/*`                 | Match only the provider's registered loopback callback target. No localhost server is contacted.                                                                                                                                     |
 | `https://auth.openai.com/*`               | User-initiated authorization, device-code exchange, and token refresh.                                                                                                                                                               |
-| `https://chatgpt.com/backend-api/codex/*` | Direct-first fallback only: relay a model request when the page receives no HTTP response.                                                                                                                                           |
+| `https://chatgpt.com/backend-api/codex/*` | Fetch visible Codex models for an approved site and relay a model request when the page receives no HTTP response.                                                                                                                   |
 | `externally_connectable`                  | Let HTTPS websites request connection approval. The service worker separately requires the user-approved exact origin before auth or model operations; only the fixed local development origins are routed over HTTP.                |
 
 The extension does not request `history`, `cookies`, `scripting`, `activeTab`, broad website access,

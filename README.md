@@ -196,6 +196,12 @@ response bodies and headers remain extension-owned. Streamed `error`, `response.
 `response.incomplete` events produce the same structured model-error fields. See
 [Provider failure handling](./docs/provider-failures.md).
 
+The unpacked Companion also supports
+[Codex model discovery](./packages/extension-codex-experimental/README.md#codex-model-discovery). An
+approved site can request visible model IDs and labels for the signed-in account. The extension
+keeps the credentials and full catalogue private during discovery. Rebuild and reload the unpacked
+extension before using this message.
+
 The workbench can instead select a direct OpenAI-compatible server. That path discovers models from
 `GET /v1/models`, sends the portable tool-capable request subset to `POST /v1/responses`, and
 accepts either SSE or complete JSON. It uses no Companion permission or authentication state;

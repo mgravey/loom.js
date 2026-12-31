@@ -9,4 +9,5 @@ export * from './account-routing.js';
 export * from './credential-persistence.js';
 export * from './direct-auth.js';
 export * from './origin-access.js';
+export * from './model-catalogue.js';
 export * from './model-transport.js';

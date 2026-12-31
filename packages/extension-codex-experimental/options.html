@@ -162,8 +162,10 @@
         <h2 id="website-access-title">Website access</h2>
         <p>
           A website must be permitted by the extension manifest and explicitly approved here before
-          it can request a short-lived access token. Approval applies to the exact origin, including
-          scheme and port, and remains until revoked or the experiment is disabled.
+          it can request a short-lived access token or list available models. For a model list, the
+          extension contacts <code>chatgpt.com</code> and returns only visible model IDs and names.
+          Approval applies to the exact origin, including scheme and port, and remains until revoked
+          or the experiment is disabled.
         </p>
         <h3>Waiting for approval</h3>
         <ul id="pending-origins" class="origin-list">

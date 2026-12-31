@@ -7,6 +7,7 @@ import {
 import type { CodexAccountRoutingStore } from './account-routing.js';
 import type { CodexExternalPort, CodexModelFetch } from './chrome-contracts.js';
 import { DEVELOPMENT_ALLOWED_ORIGINS } from './composition.js';
+import { codexModelHeaders } from './model-client.js';
 
 export const CODEX_MODEL_PORT_NAME = 'loom/codex-model-experimental/v1' as const;
 export const CODEX_MODEL_TRANSPORT_PROTOCOL = 'loom/codex-model-experimental' as const;
@@ -586,15 +587,12 @@ export function createCodexModelPortListener(
             {
               method: 'POST',
               headers: Object.freeze({
-                Authorization: `Bearer ${token.accessToken}`,
-                'ChatGPT-Account-ID': accountId,
+                ...codexModelHeaders(token.accessToken, accountId),
                 Accept: request.type === 'compact' ? 'application/json' : 'text/event-stream',
                 'Content-Type': 'application/json',
-                originator: 'loom_extension_experiment',
                 'session-id': request.sessionId,
                 'thread-id': request.threadId,
                 'x-client-request-id': request.requestId,
-                version: 'loom.js/0.2.0',
                 ...(request.wireProtocol === 'responses-lite'
                   ? { 'x-openai-internal-codex-responses-lite': 'true' }
                   : {}),

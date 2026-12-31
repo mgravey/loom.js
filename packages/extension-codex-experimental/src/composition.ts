@@ -22,7 +22,12 @@ import {
 
 import { createFetchOAuthTransport } from './adapters.js';
 import type { CodexAccountRoutingStore } from './account-routing.js';
-import type { CodexChromeExtensionApi, CodexModelFetch, OAuthFetch } from './chrome-contracts.js';
+import type {
+  CodexChromeExtensionApi,
+  CodexModelCatalogueFetch,
+  CodexModelFetch,
+  OAuthFetch,
+} from './chrome-contracts.js';
 import {
   createCodexCredentialPersistence,
   type CodexCredentialPersistence,
@@ -35,6 +40,8 @@ import {
   type CodexOriginAccessStore,
 } from './origin-access.js';
 import { createCodexExperimentSettings, type CodexExperimentSettings } from './settings.js';
+import { createCodexModelCatalogueListener } from './model-catalogue.js';
+import { CODEX_MODEL_ORIGINATOR } from './model-client.js';
 import { createCodexModelPortListener } from './model-transport.js';
 
 export const CODEX_EXPERIMENTAL_CONFIGURATION = Object.freeze({
@@ -45,7 +52,7 @@ export const CODEX_EXPERIMENTAL_CONFIGURATION = Object.freeze({
   authorizationParameters: Object.freeze({
     ...CODEX_CLI_OAUTH_AUDIT_SNAPSHOT.authorizationParameters,
     // Identify this as Loom's experiment rather than impersonating the CLI host.
-    originator: 'loom_extension_experiment',
+    originator: CODEX_MODEL_ORIGINATOR,
   }),
 } satisfies CodexOAuthConfiguration);
 
@@ -59,6 +66,7 @@ export interface CreateCodexExperimentalExtensionOptions {
   readonly fetchRequest: OAuthFetch;
   /** Required by the runtime service worker; optional only for auth-only composition tests. */
   readonly modelFetchRequest?: CodexModelFetch;
+  readonly catalogueFetchRequest?: CodexModelCatalogueFetch;
   readonly allowedOrigins?: readonly string[];
   readonly manifestAuthorizer?: OriginAuthorizer;
 }
@@ -74,6 +82,7 @@ export interface CodexExperimentalExtensionComposition {
   readonly directAuthExternalMessageListener: ChromeExternalMessageListener;
   readonly originAccessStore: CodexOriginAccessStore;
   readonly originAccessExternalMessageListener: ChromeExternalMessageListener;
+  readonly modelCatalogueExternalMessageListener: ChromeExternalMessageListener;
   readonly modelPortListener: ReturnType<typeof createCodexModelPortListener>;
 }
 
@@ -240,6 +249,15 @@ export function createCodexExperimentalExtension(
       authorizer,
       tokenService: gatedTokenService,
       accountRoutingStore,
+    }),
+    modelCatalogueExternalMessageListener: createCodexModelCatalogueListener({
+      providerId: provider.id,
+      authorizer,
+      tokenService: gatedTokenService,
+      accountRoutingStore,
+      fetchRequest:
+        options.catalogueFetchRequest ??
+        (() => Promise.reject(new Error('The model catalogue is unavailable.'))),
     }),
     modelPortListener: createCodexModelPortListener({
       providerId: provider.id,

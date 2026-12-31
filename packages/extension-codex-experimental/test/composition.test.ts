@@ -1,4 +1,4 @@
-import type { ChromeStorageArea } from '@mgravey/loom-extension';
+import type { ChromeExternalMessageListener, ChromeStorageArea } from '@mgravey/loom-extension';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CodexChromeExtensionApi, OAuthFetch } from '../src/chrome-contracts.js';
@@ -139,6 +139,78 @@ describe('Codex experimental extension composition', () => {
     expect(fetchRequest).not.toHaveBeenCalled();
     expect([...localStorage.entries.values()]).not.toContain('session-refresh-token');
     expect([...sessionStorage.entries.values()]).toContain('session-refresh-token');
+  });
+
+  it('routes catalogue messages through the manifest, exact grant and live sign-in without logging them', async () => {
+    const chromeApi = host(new MemoryStorage());
+    const setup = createCodexExperimentalExtension({ chromeApi, fetchRequest: vi.fn() });
+    const origin = 'https://app.example';
+    await setup.credentialPersistence.initialize();
+    await setup.originAccessStore.approve(origin);
+    await setup.originAccessStore.approve('http://other.example');
+    const addListener = vi.fn<(listener: ChromeExternalMessageListener) => void>();
+    const fetchRequest = vi.fn<typeof globalThis.fetch>();
+    const log = vi.spyOn(globalThis.console, 'info').mockImplementation(() => undefined);
+    vi.stubGlobal('chrome', {
+      ...chromeApi,
+      runtime: {
+        ...chromeApi.runtime,
+        getManifest: () => ({ externally_connectable: { matches: ['https://*/*'] } }),
+        onMessageExternal: { addListener },
+      },
+    });
+    vi.stubGlobal('fetch', fetchRequest);
+    try {
+      await import('../src/service-worker.js');
+      const listener = addListener.mock.calls[0]?.[0];
+      if (!listener) throw new Error('Missing external listener.');
+      const request = {
+        protocol: 'loom/codex-models-experimental',
+        version: 1,
+        type: 'listModels',
+        requestId: 'private-test-id',
+      };
+      const send = (sender = origin, url = sender + '/app') =>
+        new Promise<unknown>((resolve) => listener(request, { origin: sender, url }, resolve));
+      const denied = { ok: false, error: { code: 'UNAUTHORIZED_REQUEST' } };
+      const signedOut = { ok: false, error: { code: 'AUTHENTICATION_REQUIRED' } };
+      await expect(send('http://other.example')).resolves.toMatchObject(denied);
+      await expect(send(origin + ':9000')).resolves.toMatchObject(denied);
+      await expect(send(origin, 'https://other.example/app')).resolves.toMatchObject(denied);
+      await expect(send()).resolves.toMatchObject(signedOut);
+      expect(fetchRequest).not.toHaveBeenCalled();
+
+      await setup.settings.setDeviceAuthorizationEnabled(true);
+      await setup.credentialPersistence.saveAuthorization(
+        setup.providerId,
+        { value: 'test-refresh' },
+        'test-account',
+      );
+      fetchRequest
+        .mockResolvedValueOnce(Response.json({ access_token: 'test-access', expires_in: 3600 }))
+        .mockResolvedValueOnce(Response.json({ models: [{ slug: 'm', visibility: 'list' }] }));
+      await expect(send()).resolves.toEqual({
+        ...request,
+        type: 'modelsResult',
+        ok: true,
+        models: [{ id: 'm', label: 'm' }],
+      });
+      expect(fetchRequest).toHaveBeenCalledTimes(2);
+      expect(fetchRequest.mock.calls[1]?.[1]?.headers).toMatchObject({
+        Authorization: 'Bearer test-access',
+        'ChatGPT-Account-ID': 'test-account',
+      });
+      await setup.originAccessStore.revoke(origin);
+      await expect(send()).resolves.toMatchObject(denied);
+      await setup.originAccessStore.approve(origin);
+      await setup.settings.setDeviceAuthorizationEnabled(false);
+      await expect(send()).resolves.toMatchObject(signedOut);
+      expect(fetchRequest).toHaveBeenCalledTimes(2);
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      log.mockRestore();
+    }
   });
 
   it('persists opted-in authorization across a browser restart and removes it on logout', async () => {

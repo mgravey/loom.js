@@ -94,6 +94,11 @@
           Short-lived credentials returned to the authorized workbench and not persisted by Loom.
         </li>
         <li>
+          When an approved website requests available models, the extension retrieves the account’s
+          model catalogue from <code>chatgpt.com</code> and returns only visible model IDs and
+          names. The extension does not store or log the catalogue.
+        </li>
+        <li>
           Model prompts, selected project context, tool traffic, and response streams only during a
           fallback relay after the direct browser request fails before an HTTP response.
         </li>

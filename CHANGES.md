@@ -2,6 +2,14 @@
 
 This project follows a milestone changelog alongside Changesets for public package versioning.
 
+## Unreleased — Companion model discovery
+
+- Approved origins can request visible Codex model IDs and labels in provider order through
+  `loom/codex-models-experimental` version 1. Companion keeps the account ID, credentials and raw
+  provider response inside the extension for this request.
+- Model discovery uses the existing Codex host permission, checks origin approval and sign-in again
+  before replying, and limits response size and request duration.
+
 ## 0.2.1 — Codex transport terminal handshake
 
 ### Fixed

@@ -1,8 +1,14 @@
 import type { ResponsesModelsFetch } from './responses-models.js';
 import { createCodexExperimentalExtension } from './composition.js';
-import type { CodexChromeExtensionApi, CodexModelFetch, OAuthFetch } from './chrome-contracts.js';
+import type {
+  CodexChromeExtensionApi,
+  CodexModelCatalogueFetch,
+  CodexModelFetch,
+  OAuthFetch,
+} from './chrome-contracts.js';
 import { createExternallyConnectableAuthorizer } from './manifest-origins.js';
 import { isCodexDirectAuthRequest } from './direct-auth.js';
+import { isCodexModelCatalogueRequest } from './model-catalogue.js';
 import { isResponsesConnectionRequest } from './responses-connections.js';
 import { createGrantedOriginAuthorizer, isCodexOriginAccessRequest } from './origin-access.js';
 import {
@@ -22,7 +28,11 @@ const host = globalThis as unknown as {
         readonly onMessage: { addListener(listener: ChatGPTHelperCallbackListener): void };
       };
     };
-  readonly fetch: OAuthFetch & CodexModelFetch & ResponsesModelsFetch & ChatGPTHelperFetch;
+  readonly fetch: OAuthFetch &
+    CodexModelFetch &
+    CodexModelCatalogueFetch &
+    ResponsesModelsFetch &
+    ChatGPTHelperFetch;
 };
 const fetchRequest = host.fetch.bind(globalThis);
 if (host.chrome.runtime.getManifest === undefined) {
@@ -48,6 +58,7 @@ const composition = createCodexExperimentalExtension({
   fetchRequest,
   modelFetchRequest: fetchRequest,
   modelsFetchRequest: fetchRequest,
+  catalogueFetchRequest: fetchRequest,
   manifestAuthorizer,
 });
 
@@ -64,6 +75,10 @@ host.chrome.runtime.onMessage.addListener((message, sender, sendResponse) =>
 );
 
 host.chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+  // Keep the entire catalogue exchange out of authentication diagnostics.
+  if (isCodexModelCatalogueRequest(message)) {
+    return composition.modelCatalogueExternalMessageListener(message, sender, sendResponse);
+  }
   globalThis.console.info(
     '[loom:extension-auth]',
     Object.freeze({ event: 'message.received', ...authEnvelopeMetadata(message) }),

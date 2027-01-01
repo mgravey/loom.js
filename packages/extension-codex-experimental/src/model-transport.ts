@@ -8,6 +8,7 @@ import {
 import type { CodexAccountRoutingStore } from './account-routing.js';
 import type { CodexExternalPort, CodexModelFetch } from './chrome-contracts.js';
 import { DEVELOPMENT_ALLOWED_ORIGINS } from './composition.js';
+import { codexModelHeaders, isCodexReasoningEffort } from './model-client.js';
 
 import { nativeRequest, nativeResponse, serverHeaders } from './server-provider.js';
 import type { ServerProvider, ResponsesConnectionStore } from './responses-connections.js';
@@ -329,7 +330,7 @@ function normalizedRequestBody(
     body.tool_choice !== 'auto' ||
     typeof body.parallel_tool_calls !== 'boolean' ||
     !isRecord(body.reasoning) ||
-    body.reasoning.effort !== 'medium' ||
+    !isCodexReasoningEffort(body.reasoning.effort) ||
     body.stream !== true ||
     body.store !== false ||
     !Array.isArray(body.include) ||
@@ -672,15 +673,12 @@ export function createCodexModelPortListener(
             const token = await options.tokenService.getAccessToken(options.providerId);
             diagnostic({ event: 'access-token.available', stage, requestId });
             headers = Object.freeze({
-              Authorization: `Bearer ${token.accessToken}`,
-              'ChatGPT-Account-ID': accountId,
+              ...codexModelHeaders(token.accessToken, accountId),
               Accept: 'text/event-stream',
               'Content-Type': 'application/json',
-              originator: 'loom_extension_experiment',
               'session-id': request.sessionId,
               'thread-id': request.threadId,
               'x-client-request-id': request.requestId,
-              version: 'loom.js/0.8.0',
               ...(request.wireProtocol === 'responses-lite'
                 ? { 'x-openai-internal-codex-responses-lite': 'true' }
                 : {}),

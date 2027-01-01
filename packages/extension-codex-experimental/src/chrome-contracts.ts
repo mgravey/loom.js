@@ -129,6 +129,18 @@ export type CodexModelFetch = (
   },
 ) => Promise<CodexModelFetchResponse>;
 
+export type CodexModelCatalogueFetch = (
+  input: string,
+  init: {
+    readonly method: 'GET';
+    readonly headers: Readonly<Record<string, string>>;
+    readonly cache: 'no-store';
+    readonly credentials: 'omit';
+    readonly redirect: 'error';
+    readonly signal: AbortSignal;
+  },
+) => Promise<CodexModelFetchResponse>;
+
 export interface BrowserCrypto {
   getRandomValues<T extends Uint8Array>(array: T): T;
   readonly subtle: {

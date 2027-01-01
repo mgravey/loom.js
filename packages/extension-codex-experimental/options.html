@@ -264,6 +264,7 @@
         <div>
           <h1>Loom.js Companion</h1>
           <p class="subtitle">Your models. One connection to your workspace.</p>
+          <small id="companion-version"></small>
         </div>
       </header>
       <section class="disclosure" aria-labelledby="website-access-title">
@@ -275,8 +276,10 @@
         <p>
           A website must be permitted by the extension manifest and explicitly approved here before
           it can use Companion. An approved website can access every configured server and model.
-          Approval applies to the website origin and remains until revoked. Custom servers do not
-          require enabling the ChatGPT experiment.
+          For a model list, the extension contacts <code>chatgpt.com</code> and returns visible
+          model IDs, names and supported reasoning levels. Choose the model and reasoning level on
+          the connected website. Approval applies to the website origin and remains until revoked.
+          Custom servers do not require enabling the ChatGPT experiment.
         </p>
         <h3>Waiting for approval</h3>
         <ul id="pending-origins" class="origin-list">

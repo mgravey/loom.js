@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Loom.js Companion",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "minimum_chrome_version": "116",
   "description": "Connects approved Loom websites to ChatGPT and custom Responses servers with extension-managed credentials.",
   "icons": {

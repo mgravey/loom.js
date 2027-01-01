@@ -2,6 +2,14 @@
 
 This project follows a milestone changelog alongside Changesets for public package versioning.
 
+## Companion 0.9.0 — Codex model discovery joins the website helper line
+
+- Merges the two Companion lines: account model discovery and selectable reasoning effort from 0.2.2
+  and 0.2.3 now ship together with the custom Responses servers, native provider profiles and the
+  website ChatGPT sign-in helper from 0.4.0 through 0.8.0.
+- Generation and compaction both use the Responses stream and accept every supported reasoning
+  effort. Requests identify Companion 0.9.0; the Codex catalogue compatibility version is unchanged.
+
 ## npm package versions — ChatGPT browser sign-in, Anthropic Messages and streaming compaction
 
 Applies the accumulated Changesets for the package-side work described in the sections below. The
@@ -80,6 +88,22 @@ Companion Chrome extension is versioned and distributed separately.
   fixtures.
 - Keep this a local compatibility prototype: browser-only use and public HTTPS callbacks still need
   provider verification. Extension libraries remain available separately.
+
+## 0.2.3 — Codex model discovery
+
+- Fixed an empty model picker on connected websites. Companion uses the Codex catalogue
+  compatibility version for model discovery and keeps its own release number in the Loom request
+  header and Options. The website cannot set the catalogue version.
+
+## 0.2.2 — Companion model discovery and reasoning effort
+
+- Approved origins can request visible Codex model IDs, labels and reasoning levels in provider
+  order through `loom/codex-models-experimental` version 1. Companion keeps the account ID,
+  credentials and raw provider response inside the extension for this request.
+- Model discovery uses the existing Codex host permission, checks origin approval and sign-in again
+  before replying, and limits response size and request duration.
+- The extension accepts selectable reasoning effort for generation and context compaction. Options
+  displays the unpacked build version so users can verify a reload.
 
 ## 0.2.1 — Codex transport terminal handshake
 

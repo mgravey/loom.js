@@ -234,6 +234,14 @@ with streamed tool use and replayed thinking blocks. Its injected transport can 
 relay or the included direct transport for a user-supplied API key or bearer access token. See the
 [Anthropic adapter documentation](./packages/model-anthropic-messages/README.md).
 
+The unpacked Companion also supports
+[Codex model discovery](./packages/extension-codex-experimental/README.md#codex-model-discovery). An
+approved site can request visible model IDs, labels and reasoning levels for the signed-in account.
+Companion keeps the credentials and full catalogue private during discovery. Reload the unpacked
+extension and check its version in Options. Select the model and effort on the connected website. If
+Companion 0.2.2 connects but lists no models, update to 0.2.3 or later and refresh models on the
+website. Model discovery now uses a separate Codex catalogue compatibility version.
+
 ## Install as a library
 
 The minimal Core and website-to-extension credential packages are published on npm at `0.1.0`.

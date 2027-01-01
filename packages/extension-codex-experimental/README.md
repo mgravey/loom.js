@@ -16,7 +16,8 @@ strictly matching Companion `end-ack` before disconnecting the Port. A one-secon
 the Port for compatibility with older Companion versions. Disconnect before `end` still cancels the
 provider request; the fallback runs only after the response has already been delivered as complete.
 
-The current Chrome extension release version is `0.2.0`.
+The unpacked extension is version `0.9.0`. Reload it in `chrome://extensions` and check the version
+at the top of Options. Choose the model and reasoning effort on the approved website.
 
 It remains an unsupported ChatGPT/Codex compatibility experiment. Chrome Web Store packaging does
 not make the provider integration supported or authorized. Do not submit it publicly until the
@@ -83,6 +84,42 @@ toolbar action on every site. This is presentation only: it adds no page permiss
 or active-tab access. The options and bundled privacy-page headings play the full self-contained
 Lottie weave once, then hold on its final frame. Reduced-motion preferences and rendering failures
 retain the compact 128px PNG fallback.
+
+## Codex model discovery
+
+After rebuilding the unpacked extension, select **Reload** in `chrome://extensions` and refresh the
+approved website. An approved site can list the models visible to the signed-in account with a
+single external message. Use the ID of the installed Companion as `extensionId`.
+
+```js
+const requestId = crypto.randomUUID();
+const result = await chrome.runtime.sendMessage(extensionId, {
+  protocol: 'loom/codex-models-experimental',
+  version: 1,
+  type: 'listModels',
+  requestId,
+});
+```
+
+Check the protocol, version, `type: 'modelsResult'`, and matching `requestId` before using the
+reply. A successful reply has `ok: true` and a `models` array of `{ id, label }` entries. Each entry
+also contains a bounded `reasoningEfforts` list and may include a `defaultReasoningEffort`. The
+extension accepts known effort values for both generation and context compaction. Show only the
+levels returned for the selected model. Older builds accept only `medium`. An empty model array
+means there are no visible entries. A failed reply has `ok: false` and an `error.code` of
+`UNAUTHORIZED_REQUEST`, `AUTHENTICATION_REQUIRED`, `INVALID_REQUEST`, or `UNAVAILABLE`. Older
+Companion builds may return an unrelated protocol or no reply.
+
+If version 0.2.2 connects but the model menu is empty, reload a 0.2.3 or later build and choose
+**Refresh models** on the website. A session-only sign-in can need renewal after a reload. Model
+discovery uses the Codex catalogue format for `0.180.0`. Keep this compatibility version separate
+from the Companion version shown in Options and sent in the Loom request header.
+
+Companion checks the manifest, exact site approval, and active account. It fetches the Codex
+catalogue at a fixed URL with a 15-second deadline and an 8 MiB response limit. Only entries with
+`visibility: 'list'` qualify. The first 256 distinct valid slugs retain provider order. A missing or
+invalid display name falls back to the slug. This message never returns credentials, account IDs,
+provider instructions, or raw errors. The extension neither stores nor logs the catalogue.
 
 ## Connect the local workbench
 
@@ -176,7 +213,7 @@ ZIP inventory, checksum, promotional image, and screenshot before every dashboar
 | `declarativeNetRequest`                                   | Install one exact, temporary, tab-scoped redirect from the registered localhost OAuth callback to the extension callback page.                                                                                                       |
 | `http://localhost:1455/*`                                 | Match only the provider's registered loopback callback target. No localhost server is contacted.                                                                                                                                     |
 | `https://auth.openai.com/*`                               | User-initiated authorization, device-code exchange, and token refresh.                                                                                                                                                               |
-| `https://chatgpt.com/backend-api/codex/*`                 | Direct-first fallback only: relay a model request when the page receives no HTTP response.                                                                                                                                           |
+| `https://chatgpt.com/backend-api/codex/*`                 | Fetch visible Codex models for an approved site and relay a model request when the page receives no HTTP response.                                                                                                                   |
 | `externally_connectable`                                  | Let HTTPS websites request connection approval. The service worker separately requires the user-approved exact origin before auth or model operations; only the fixed local development origins are routed over HTTP.                |
 | `chatgpt-callback.html` (web accessible)                  | Target of the tab-scoped rewrite of `http://127.0.0.1:1456/auth/callback` for the website ChatGPT sign-in helper.                                                                                                                    |
 | optional `https://api.openai.com/*`, `http://127.0.0.1/*` | Requested only when the user enables the website ChatGPT sign-in helper: relay `/v1/models` and `/v1/responses`, and redirect the loopback callback in the helper's own tab.                                                         |

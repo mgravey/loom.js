@@ -15,6 +15,8 @@ test('built packages publish declaration entry points', async () => {
     'coding',
     'execution-browser',
     'model-openai-responses',
+    'model-anthropic-messages',
+    'auth-chatgpt-browser',
     'platform-browser',
     'storage-indexeddb',
     'workspace-fsa',
@@ -41,6 +43,10 @@ test('built packages publish declaration entry points', async () => {
   expect(declarations.get('coding')).toContain('createCodingSession');
   expect(declarations.get('execution-browser')).toContain('createQuickJsExecutionRuntime');
   expect(declarations.get('model-openai-responses')).toContain('createOpenAIResponsesModelPlugin');
+  expect(declarations.get('model-anthropic-messages')).toContain('createAnthropicMessagesModel');
+  expect(declarations.get('model-anthropic-messages')).toContain('createAnthropicDirectTransport');
+  expect(declarations.get('auth-chatgpt-browser')).toContain('createChatGPTBrowserClient');
+  expect(declarations.get('auth-chatgpt-browser')).toContain('completeChatGPTBrowserCallback');
   expect(declarations.get('platform-browser')).toContain('createBrowserPlatformPlugin');
   expect(declarations.get('storage-indexeddb')).toContain('createIndexedDbStoragePlugin');
   expect(declarations.get('workspace-fsa')).toContain('createFileSystemAccessWorkspacePlugin');
@@ -122,7 +128,7 @@ test('built experimental extension is isolated, installable, and self-contained'
     manifest_version: 3,
     name: 'Loom.js Companion',
     description:
-      'Authenticates Loom sessions and relays model requests only when direct browser access fails.',
+      'Connects approved Loom websites to ChatGPT and custom Responses servers with extension-managed credentials.',
     icons: {
       '16': 'icons/icon16.png',
       '32': 'icons/icon32.png',
@@ -130,6 +136,7 @@ test('built experimental extension is isolated, installable, and self-contained'
       '128': 'icons/icon128.png',
     },
     permissions: ['declarativeNetRequest', 'storage'],
+    optional_host_permissions: ['https://*/*', 'http://*/*'],
     host_permissions: [
       'http://localhost:1455/*',
       'https://auth.openai.com/*',

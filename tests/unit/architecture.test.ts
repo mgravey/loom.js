@@ -14,6 +14,8 @@ const runtimePackages = [
   'coding',
   'execution-browser',
   'model-openai-responses',
+  'model-anthropic-messages',
+  'auth-chatgpt-browser',
   'platform-browser',
   'storage-indexeddb',
   'workspace-fsa',
@@ -37,6 +39,8 @@ const publicRuntimePackages = new Set<(typeof runtimePackages)[number]>([
   'coding',
   'execution-browser',
   'model-openai-responses',
+  'model-anthropic-messages',
+  'auth-chatgpt-browser',
   'platform-browser',
   'storage-indexeddb',
   'workspace-fsa',
@@ -72,6 +76,12 @@ const allowedInternalDependencies: Readonly<
     '@mgravey/loom-plugin-api',
     '@mgravey/loom-types',
   ],
+  'model-anthropic-messages': [
+    '@mgravey/loom-agent-codex',
+    '@mgravey/loom-plugin-api',
+    '@mgravey/loom-types',
+  ],
+  'auth-chatgpt-browser': ['@mgravey/loom-model-openai-responses', '@mgravey/loom-types'],
   'platform-browser': ['@mgravey/loom-plugin-api', '@mgravey/loom-types'],
   'storage-indexeddb': ['@mgravey/loom-plugin-api', '@mgravey/loom-types'],
   'workspace-fsa': [
@@ -101,6 +111,7 @@ const allowedInternalDependencies: Readonly<
   'companion-codex-experimental': [
     '@mgravey/loom-auth-extension',
     '@mgravey/loom-model-codex-experimental',
+    '@mgravey/loom-model-openai-responses',
     '@mgravey/loom-plugin-api',
   ],
   examples: [
@@ -214,7 +225,7 @@ describe('package architecture', () => {
     expect(new Set(imports.filter((value) => value.startsWith('@mgravey/loom-')))).toEqual(
       new Set([
         '@mgravey/loom-agent-codex',
-        '@mgravey/loom-auth-extension',
+        '@mgravey/loom-auth-chatgpt-browser',
         '@mgravey/loom-coding',
         '@mgravey/loom-companion-codex-experimental',
         '@mgravey/loom-execution-browser',
@@ -424,6 +435,15 @@ describe('package architecture', () => {
     const platformModelImports = await packageImports('model-openai-responses');
     expect(platformModelImports).not.toContain('@mgravey/loom-core');
     expect(platformModelImports.filter((value) => value.startsWith('node:'))).toEqual([]);
+
+    const anthropicModelImports = await packageImports('model-anthropic-messages');
+    expect(anthropicModelImports).not.toContain('@mgravey/loom-core');
+    expect(anthropicModelImports.filter((value) => value.startsWith('node:'))).toEqual([]);
+
+    const browserAuthImports = await packageImports('auth-chatgpt-browser');
+    expect(browserAuthImports).not.toContain('@mgravey/loom-core');
+    expect(browserAuthImports).not.toContain('@mgravey/loom-agent-codex');
+    expect(browserAuthImports.filter((value) => value.startsWith('node:'))).toEqual([]);
 
     for (const packageName of [
       'credential-broker-api',

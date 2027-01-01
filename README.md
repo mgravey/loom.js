@@ -5,6 +5,26 @@ environments. Its core behaves like a small operating system: plugins declare wh
 runtime validates and orders them, and consumers resolve capabilities through stable public
 contracts.
 
+## Browser workbench with Companion
+
+The hosted workbench targets `https://mgravey.com/loom.js/workbench.html`. Build the Pages artifact
+with `pnpm site:pages:build`. The deployment config supplies the Store extension ID. A compatible
+Companion release with the website helper is required. Test unpacked builds before publishing.
+
+1. Run `pnpm install --frozen-lockfile` and `pnpm build`. Load
+   `packages/extension-codex-experimental/dist` unpacked in Chrome. Run
+   `LOOM_BROWSER_PORT=4173 pnpm dev:chatgpt` for local Companion testing.
+2. Open the gear and select **Account**. Check **Advanced** for the unpacked ID. Click **Connect
+   Companion**, approve the exact origin in Companion and enable **Website ChatGPT sign-in helper**.
+   Approval covers the entire origin, including other paths hosted on mgravey.com.
+3. Return to Loom and sign in on the page. Approved installations reconnect automatically. Access,
+   refresh and ID tokens remain in page memory. Companion sees the access token and model traffic
+   during relay. Reloading requires sign-in again. **Settings** contains account and connection
+   controls.
+
+The direct-only experiment remains available with `pnpm dev:chatgpt` on port 4174. See
+[Companion design and rollout](docs/chatgpt-extension-helper.md).
+
 ## Build Week: Codex and GPT-5.6
 
 Loom.js was developed with Codex as a primary engineering collaborator. GPT-5.6-sol powered Codex
@@ -35,9 +55,9 @@ workspaces with safe ZIP transfer, and isolated QuickJS, WebContainer, and Pyodi
 multi-mode browser workbench. Core and the agent packages remain free of provider, browser, and
 extension APIs. Loom now also includes a separate adapter for the documented OpenAI Platform
 Responses API; applications must still supply a secure transport or trusted-host credential source.
-The same package now has a separate portable Responses factory for CORS-enabled localhost and LAN
-servers, and the workbench exposes it as an explicit direct connection. Loom contains no supported
-OpenAI OAuth product or built-in server-side API-key host.
+The same package has a portable Responses factory for application-managed servers. The example
+workbench supports direct browser sign-in and an optional Companion relay. Browser-only sign-in is
+an experimental local compatibility test.
 
 The project now includes a browser-readable front page and onboarding manual. After serving the
 `packages` directory, open `http://localhost:4173/example-codex-experimental/` to learn what the
@@ -120,31 +140,33 @@ reduced-motion and loading fallback.
 
 ## Packages
 
-| Package                                      | Responsibility                                                                      |
-| -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `@mgravey/loom-types`                        | Dependency-free primitives shared across the ecosystem                              |
-| `@mgravey/loom-plugin-api`                   | Contracts used by plugin authors                                                    |
-| `@mgravey/loom-core`                         | Runtime composition, lifecycle, registries, DI, events, configuration, and sessions |
-| `@mgravey/loom-tool-workspace`               | Text/binary projects, safe archives, strict patches, and workspace tools            |
-| `@mgravey/loom-agent-codex`                  | Minimal streamed model/tool orchestration; no provider integration                  |
-| `@mgravey/loom-coding`                       | Coding sessions, follow-ups, cancellation, transcripts, and runtime dispatch        |
-| `@mgravey/loom-execution-browser`            | Credential-free QuickJS, WebContainer, and Pyodide execution adapters               |
-| `@mgravey/loom-model-openai-responses`       | Platform and portable OpenAI-compatible Responses model adapters                    |
-| `@mgravey/loom-platform-browser`             | Explicitly supplied browser host capability                                         |
-| `@mgravey/loom-storage-indexeddb`            | Namespaced byte storage implemented with IndexedDB                                  |
-| `@mgravey/loom-workspace-fsa`                | File System Access and OPFS implementation of binary project workspaces             |
-| `@mgravey/loom-credential-broker-api`        | Transport-neutral, validated access-token request/response protocol                 |
-| `@mgravey/loom-credential-provider-api`      | Host-neutral provider, refresh, and interactive-authorization contracts             |
-| `@mgravey/loom-auth-extension`               | External-message client and Loom `AuthProvider` adapter                             |
-| `@mgravey/loom-extension`                    | Manifest V3 credential broker with extension-owned refresh state                    |
-| `@mgravey/loom-auth-codex-experimental`      | Audited Codex PKCE/device-auth experiment with injected host services               |
-| `@mgravey/loom-extension-codex-experimental` | Separate disabled-by-default Manifest V3 experiment composition                     |
-| `@mgravey/loom-model-codex-experimental`     | Experimental Responses/SSE adapter with an injected credential-free transport       |
-| `@mgravey/loom-companion-codex-experimental` | Website client that routes model streams through the published Companion extension  |
-| `@mgravey/loom-examples`                     | Provider-neutral examples that use public package exports only                      |
-| `@mgravey/loom-example-browser`              | Browser application demonstrating explicit Phase 3 composition                      |
-| `@mgravey/loom-example-extension`            | Browser application demonstrating the Phase 4 extension boundary                    |
-| `@mgravey/loom-example-codex-experimental`   | Project welcome/docs site plus a separate experimental browser coding workbench     |
+| Package                                      | Responsibility                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `@mgravey/loom-types`                        | Dependency-free primitives shared across the ecosystem                               |
+| `@mgravey/loom-plugin-api`                   | Contracts used by plugin authors                                                     |
+| `@mgravey/loom-core`                         | Runtime composition, lifecycle, registries, DI, events, configuration, and sessions  |
+| `@mgravey/loom-tool-workspace`               | Text/binary projects, safe archives, strict patches, and workspace tools             |
+| `@mgravey/loom-agent-codex`                  | Minimal streamed model/tool orchestration; no provider integration                   |
+| `@mgravey/loom-coding`                       | Coding sessions, follow-ups, cancellation, transcripts, and runtime dispatch         |
+| `@mgravey/loom-execution-browser`            | Credential-free QuickJS, WebContainer, and Pyodide execution adapters                |
+| `@mgravey/loom-model-openai-responses`       | Platform and portable OpenAI-compatible Responses model adapters                     |
+| `@mgravey/loom-model-anthropic-messages`     | Credential-free Anthropic Messages streaming adapter and direct-credential transport |
+| `@mgravey/loom-auth-chatgpt-browser`         | Browser-only Sign in with ChatGPT session and credential-free Responses transport    |
+| `@mgravey/loom-platform-browser`             | Explicitly supplied browser host capability                                          |
+| `@mgravey/loom-storage-indexeddb`            | Namespaced byte storage implemented with IndexedDB                                   |
+| `@mgravey/loom-workspace-fsa`                | File System Access and OPFS implementation of binary project workspaces              |
+| `@mgravey/loom-credential-broker-api`        | Transport-neutral, validated access-token request/response protocol                  |
+| `@mgravey/loom-credential-provider-api`      | Host-neutral provider, refresh, and interactive-authorization contracts              |
+| `@mgravey/loom-auth-extension`               | External-message client and Loom `AuthProvider` adapter                              |
+| `@mgravey/loom-extension`                    | Manifest V3 credential broker with extension-owned refresh state                     |
+| `@mgravey/loom-auth-codex-experimental`      | Audited Codex PKCE/device-auth experiment with injected host services                |
+| `@mgravey/loom-extension-codex-experimental` | Separate disabled-by-default Manifest V3 experiment composition                      |
+| `@mgravey/loom-model-codex-experimental`     | Experimental Responses/SSE adapter with an injected credential-free transport        |
+| `@mgravey/loom-companion-codex-experimental` | Website client that routes model streams through the published Companion extension   |
+| `@mgravey/loom-examples`                     | Provider-neutral examples that use public package exports only                       |
+| `@mgravey/loom-example-browser`              | Browser application demonstrating explicit Phase 3 composition                       |
+| `@mgravey/loom-example-extension`            | Browser application demonstrating the Phase 4 extension boundary                     |
+| `@mgravey/loom-example-codex-experimental`   | Project welcome/docs site plus a separate experimental browser coding workbench      |
 
 Dependency direction is intentional:
 
@@ -168,7 +190,8 @@ Dependency direction is intentional:
                                                         ^
                                                         +-- browser workbench
         ^
-        +-------------- @mgravey/loom-model-openai-responses
+        +-------------- @mgravey/loom-model-openai-responses <- @mgravey/loom-auth-chatgpt-browser
+        +-------------- @mgravey/loom-model-anthropic-messages
         `-------------- @mgravey/loom-coding
 
 @mgravey/loom-tool-workspace <- @mgravey/loom-workspace-fsa
@@ -196,10 +219,20 @@ response bodies and headers remain extension-owned. Streamed `error`, `response.
 `response.incomplete` events produce the same structured model-error fields. See
 [Provider failure handling](./docs/provider-failures.md).
 
-The workbench can instead select a direct OpenAI-compatible server. That path discovers models from
-`GET /v1/models`, sends the portable tool-capable request subset to `POST /v1/responses`, and
-accepts either SSE or complete JSON. It uses no Companion permission or authentication state;
-browser CORS and mixed-content rules apply. See [Local and LAN models](./docs/local-models.md).
+The portable Responses adapter supports direct endpoints or an injected transport, including a
+browser-held ChatGPT session from `@mgravey/loom-auth-chatgpt-browser`. That package implements
+OpenAI's documented open-source Sign in with ChatGPT flow in the page (loopback
+`http://127.0.0.1:<port>` origins only), keeps every token in memory, and exposes a reusable
+callback helper, status subscription, and typed recovery errors. See the
+[adapter documentation](./packages/model-openai-responses/README.md) and the
+[browser ChatGPT client](./packages/auth-chatgpt-browser/README.md). On other origins, a website the
+user approved in the Loom.js Companion extension can run the same flow through the opt-in
+[website ChatGPT sign-in helper](./docs/chatgpt-extension-helper.md); tokens still stay in the page.
+
+`@mgravey/loom-model-anthropic-messages` maps the same agent protocol to the Anthropic Messages API
+with streamed tool use and replayed thinking blocks. Its injected transport can be a trusted host
+relay or the included direct transport for a user-supplied API key or bearer access token. See the
+[Anthropic adapter documentation](./packages/model-anthropic-messages/README.md).
 
 ## Install as a library
 
@@ -364,36 +397,49 @@ extension workflow. The [Codex authentication experiment](./docs/codex-auth-expe
 the Phase 5 source audit, threat model, callback bridge, and test policy. Architectural decisions
 are recorded in [`docs/adr`](./docs/adr/README.md).
 
+The workbench now has one connection: **ChatGPT**. The **Settings** popup groups account and
+workspace controls. **New project** opens a chooser for local folders, folder or ZIP copies, a
+temporary project, or the saved browser project. Export, permissions and cleanup live under
+**Settings → Workspace**. The last project reopens with its sidebar, expanded folders and saved
+conversation on the same origin and browser profile. Choose **Reconnect** if the browser needs
+permission. **Settings → Workspace → Forget on this device** stops automatic reopening. Temporary
+projects last only for the current page. Export imported copies before switching projects. Expand
+folders to browse files. The editor shows the full path and the tree highlights the selected file.
+Saved conversations from older providers retain their history and require selecting a ChatGPT model
+before sending.
+
+To test **Continue with ChatGPT** without an extension, run `pnpm build` followed by
+`pnpm dev:chatgpt` and open the printed `http://127.0.0.1:4174` URL. This browser-only local
+prototype performs OAuth and model requests in the user's tab. The server serves static files only;
+OAuth tokens stay in browser memory and are lost on reload. See
+[browser-only sign-in setup and limits](./docs/codex-auth-experiment.md#extension-free-sign-in-with-chatgpt).
+Public HTTPS callback support remains unverified; the existing GitHub Pages deployment is not
+automatically enabled by this local experiment.
+
+Live browser checks on 2026-10-22 found that OpenAI's discovery and signing-key endpoints omit CORS
+permission for the local page, blocking identity verification in this browser-only version. An
+issued registration or closing popup does not confirm login. Login failures now remain visible
+beside **Continue with ChatGPT**; repeating registration does not resolve this provider restriction.
+
+ChatGPT Business testing also encountered `3p_delegated_access_policy_denied` on OpenAI's
+authorization page. Identity permission alone does not establish ChatGPT-plan access; see
+[Business workspace troubleshooting](./docs/codex-auth-experiment.md#chatgpt-business-workspace-denial).
+
 The [OpenAI Platform Responses guide](./docs/openai-responses.md) covers the supported API adapter,
 secure transport boundary, stateless continuation, Programmatic Tool Calling, and direct-only write
 policy. It is independent of the ChatGPT-authenticated Codex experiment.
 
 The [context-compaction guide](./docs/context-compaction.md) documents the experimental
-`responses/compact` path. Coding sessions can opt into a character threshold, receive a bounded
-opaque checkpoint, persist it beside the transcript, and replay only transcript entries that are
-newer than that checkpoint. Existing sessions do not compact unless explicitly configured.
+`compaction_trigger` Responses stream and bounded failure recovery. Coding sessions can opt into a
+character threshold, receive a bounded opaque checkpoint, persist it beside the transcript, and
+replay only transcript entries that are newer than that checkpoint. Upgrade the model, Companion
+packages and extension together; proactive fallback requires an explicit verified context budget.
+Existing sessions do not compact unless explicitly configured.
 
-The [Phase 5.5 vertical-slice guide](./docs/phase-5-5-vertical-slice.md) explains how to build, load
-the unpacked extension, serve the browser application, authenticate from trusted extension UI, run
-an agent with a direct-first model fetch and extension fallback, inspect Network/Console
-diagnostics, and perform the fully local acceptance test. The example supports the classic audited
-Responses shape and the current Responses Lite input-item shape. It defaults to `gpt-5.6-sol`; model
-availability and entitlement remain account-controlled and can change independently of Loom. This
-direct mode temporarily exposes the refreshed access token and account-routing ID to the authorized
-workbench JavaScript process; refresh and ID tokens remain extension-only. Authorization normally
-ends when Chrome closes; the extension options provide an explicit, warned private-computer option
-to remember the refresh credential and routing ID in the current Chrome profile. On first contact,
-the user must also approve the workbench's exact origin in trusted extension UI; that origin grant
-persists until revoked or the experiment is disabled. If the browser fails before receiving an HTTP
-response—typically CORS or a connection failure—the same request is retried through the extension.
-That failure selects the extension relay for the rest of the tab session, including reloads,
-avoiding repeated direct failures and conversation notices. Provider HTTP errors and cancellation
-are never retried. A configured extension is checked automatically when the workbench loads, while
-workspace-tool activity stays compact and collapsible in the chat-first interface. Tool rows explain
-what each operation does and show live state; long conversations scroll independently without
-pushing the follow-up composer off-screen. Assistant Markdown is rendered with safe DOM nodes,
-including polished output/code panels with copy controls and readable inline code. The composer
-opens empty and presents its starter guidance as placeholder text only.
+The [Phase 5.5 vertical-slice guide](./docs/phase-5-5-vertical-slice.md) records the historical
+extension integration. Its connection controls are no longer part of the current workbench.
+Workspace tools remain collapsible, conversation history scrolls independently, and the composer
+stays accessible. Assistant Markdown uses safe DOM rendering with copyable code panels.
 
 Each workspace can keep multiple resumable conversations as bounded JSON records under
 `.loom/conversations/`. The sidebar can create, switch, and delete individual conversations, or
@@ -423,8 +469,8 @@ with an application-selected directory using the Phase 3 plugins. The
 token from the separately loaded extension and resolves it through Loom's public `AuthProvider`
 capability.
 
-The [experimental Codex example](./packages/example-codex-experimental/README.md) is the only
-browser-to-extension real-provider composition and remains explicitly unsupported.
+The [experimental workbench](./packages/example-codex-experimental/README.md) now uses direct
+ChatGPT sign-in only. Its local browser compatibility and account eligibility remain unverified.
 
 ## Project status
 
@@ -446,8 +492,43 @@ milestone history.
 Loom.js source and public package artifacts are available under the
 [Mozilla Public License 2.0](./LICENSE).
 
-The workbench provides an **Available models** selector and **Refresh models** action. Local
-connections discover `/models`; experimental Codex discovery uses its authenticated backend
-catalogue and retains manual model entry if unavailable. **Thinking level** persists in this browser
-and applies to new requests; Default preserves provider behavior (medium for Codex, omitted for
-compatible servers). Supported levels depend on the selected server/model.
+The workbench’s **Model** picker lists models advertised by the signed-in ChatGPT account. Use
+**Refresh models** to retry discovery. The **Reasoning** preference applies to new requests; model
+support and usage limits are controlled by OpenAI.
+
+Custom server settings accept API base URLs such as `http://localhost:11434/v1/`, check model
+availability on save, and fetch fresh catalogues for every model-list request.
+
+Companion 0.5.1 distinguishes custom server permission, field validation and storage failures. After
+replacing an unpacked extension build, reload it at chrome://extensions and reopen settings.
+
+Companion 0.6.0 adds a Provider selector for Responses-compatible servers, Anthropic Claude and
+Google Gemini. Each saved server contributes to the merged model list; keys remain in Companion. See
+[model server setup](docs/local-models.md).
+
+An opt-in Google account prototype is available on the subscription-login branch. It requires a
+Loom-owned Chrome Extension OAuth client; live Code Assist acceptance is unverified. See
+[setup and limitations](docs/subscription-login-experiment.md).
+
+Claude account access is available as an additional experimental provider through the official
+Claude Code client and a local helper. Anthropic API-key access remains available. See
+[setup and limitations](docs/claude-account-helper.md).
+
+Companion settings group API servers and account sign-ins in one provider selector. Select ChatGPT /
+Codex, Google account, or Claude account to see its setup and sign-in controls.
+
+### Editing alongside the agent
+
+The workbench refreshes an open file after the agent changes it. Unsaved drafts stay in the editor.
+If the file changed on disk, Save stops to protect both versions. Copy your draft before selecting
+the file again to load the latest version.
+
+### Reading project files
+
+Choose a file in the project tree for a Markdown, highlighted code or image preview. **Edit source**
+opens text files for editing and **Preview** renders the current draft. Markdown in threads and
+files can display project images. Remote image requests and raw HTML are disabled. Ask the agent in
+chat to run a project file. Choose **Settings → Layout** to place the file viewer on the right,
+above chat (default), or at the bottom. The browser remembers this preference. Narrow windows
+temporarily place the right-side viewer above chat. QuickJS loads from the site bundle, Python uses
+Pyodide, and Node.js uses WebContainers where the host supports cross-origin isolation.

@@ -90,7 +90,7 @@ await mkdir(output, { recursive: true });
 for (const file of files) await cp(join(source, file), join(output, file));
 await cp(join(source, 'assets'), join(output, 'assets'), { recursive: true });
 await mkdir(join(output, 'dist'), { recursive: true });
-for (const file of ['brand-animation.js', 'main.js']) {
+for (const file of ['brand-animation.js', 'main.js', 'quickjs.js']) {
   await cp(join(source, 'dist', file), join(output, 'dist', file));
 }
 
@@ -132,6 +132,7 @@ await writeFile(
         'assets/',
         'dist/brand-animation.js',
         'dist/main.js',
+        'dist/quickjs.js',
         'deployment-config.js',
         'deployment-manifest.json',
         '.nojekyll',

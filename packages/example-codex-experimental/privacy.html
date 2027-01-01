@@ -42,6 +42,12 @@
           </p>
         </header>
 
+        <p>
+          The hosted workbench checks Companion availability and uses the website ChatGPT sign-in
+          helper after approval. Local testing also supports direct sign-in. Custom servers are a
+          separate integration.
+        </p>
+
         <section class="doc-section" id="scope">
           <h2>1. Who is responsible</h2>
           <p>
@@ -82,9 +88,10 @@
               the companion website.
             </li>
             <li>
-              <strong>Direct model-server settings:</strong> when the user selects an
-              OpenAI-compatible server, the website stores its API base URL, selected model,
-              connection type, and user-supplied Bearer API key in origin-scoped browser storage.
+              <strong>Custom model-server settings:</strong> the website stores a connection ID,
+              model and provider selection. The endpoint and optional API key are stored only in
+              trusted local Companion extension storage. Approved servers’ model catalogues are
+              fetched through Companion and combined in the website selector.
             </li>
           </ul>
           <p>
@@ -93,13 +100,62 @@
           </p>
         </section>
 
+        <section class="doc-section" id="browser-chatgpt">
+          <h2>Browser-only ChatGPT local test</h2>
+          <p>
+            In direct local mode, sign-in, token refresh, model discovery, and model requests go
+            directly from your browser to OpenAI. This mode uses no Chrome extension or model proxy.
+            The local server only serves files and does not log requests. The callback request
+            contains a one-time authorization code; the browser exchanges it with OpenAI. Access,
+            refresh, and ID tokens are never sent to the file server.
+          </p>
+          <p>
+            OAuth tokens and pending sign-in transactions remain in browser memory. Reloading or
+            closing the workbench clears them. Local storage retains only the host identifier,
+            public client registration, verified account label and identifier, and interface
+            preferences. Browser settings can clear that metadata. Signing out attempts to revoke
+            the renewable session before clearing credentials; closing the tab alone does not revoke
+            the remote grant.
+          </p>
+          <p>
+            OpenAI receives sign-in information at auth.openai.com and prompts, selected project
+            context, and tool results at api.openai.com when you run a model. Manage app access and
+            plan usage in <a href="https://chatgpt.com/settings/usage">ChatGPT usage settings</a>.
+            This local browser compatibility test does not establish support for public hosted
+            sign-in. The extension storage descriptions elsewhere on this page apply to the separate
+            Companion providers.
+          </p>
+        </section>
+
+        <section class="doc-section" id="chatgpt-helper">
+          <h2>Optional website ChatGPT sign-in helper</h2>
+          <p>
+            Off by default. When you turn it on in the options, Chrome asks for access to
+            api.openai.com and 127.0.0.1. An approved website can then ask Companion to open
+            OpenAI's sign-in window. Companion rewrites only that window's navigation to the
+            registered
+            <code>http://127.0.0.1:1456/auth/callback</code> address into a packaged page (nothing
+            listens on 127.0.0.1), and hands the one-time callback, including its authorization
+            code, only to the website tab that started that sign-in. The website exchanges the code
+            itself and keeps your ChatGPT tokens in its own memory or storage.
+          </p>
+          <p>
+            Companion also forwards four fixed requests for that website, because OpenAI does not
+            let websites read them directly: OpenAI's sign-in configuration and signing keys, the
+            model list, and model responses. For the last two the website supplies its access token
+            per request. Requests, tokens, codes, and responses pass transiently through the
+            extension, without cookies, and are not stored or logged. No other address can be
+            reached. Turning the helper off or revoking the website stops new and running requests.
+          </p>
+        </section>
+
         <section class="doc-section" id="use">
           <h2>3. Why information is used and where it goes</h2>
           <p>
             Information is used only to authenticate a user-initiated Loom session and perform the
             requested model operation. The workbench either uses the disclosed direct-first ChatGPT
-            path with extension fallback or directly contacts the OpenAI-compatible server that the
-            user explicitly configured.
+            path with extension fallback or routes through the custom Responses connection
+            configured by the user in Companion settings.
           </p>
           <table class="package-table">
             <thead>
@@ -140,7 +196,7 @@
                 <td>
                   Prompt/model request, selected project context, tool schemas/results, and API key
                 </td>
-                <td>Produce the direct local or network model response requested by the user</td>
+                <td>Produce the local or network model response through Companion</td>
               </tr>
             </tbody>
           </table>
@@ -154,9 +210,9 @@
             No user data is sent to a server operated by the publisher. Authentication data is
             exchanged directly with OpenAI authentication services. During fallback relay only,
             model requests and responses pass transiently through the extension between the approved
-            workbench and OpenAI/ChatGPT and are not retained by the extension. Direct compatible
-            requests go from the browser to the exact server configured by the user and do not pass
-            through the publisher or Companion extension.
+            workbench and OpenAI/ChatGPT and are not retained by the extension. Responses, Anthropic
+            and Gemini requests always pass through Companion to the exact saved server. Their keys
+            are never returned to the website and their requests do not pass through the publisher.
           </p>
           <div class="callout">
             <strong>Chrome Web Store Limited Use</strong>
@@ -191,14 +247,14 @@
             </li>
             <li>
               Exact website origins approved by the user are stored in trusted local extension
-              storage until revoked or the experiment is disabled. Pending origin requests remain
-              session-only. A manifest match alone does not authorize credential delivery.
+              storage until revoked. Approval grants access to every configured server, including
+              new servers, and is independent of the ChatGPT experiment. Pending origin requests
+              remain session-only. A manifest match alone does not authorize credential delivery.
             </li>
             <li>
-              OpenAI/ChatGPT traffic uses HTTPS. A user-configured compatible server may use HTTP
-              from the local HTTP workbench or HTTPS. Its API key is intentionally retained in
-              origin-scoped website storage until cleared, but is never written to workspaces,
-              conversation records, browser runtimes, logs, or diagnostic errors.
+              OpenAI/ChatGPT traffic uses HTTPS. Custom servers may use HTTP or HTTPS. HTTP sends
+              traffic without TLS. Custom keys persist in trusted local extension storage, never
+              website storage, workspaces, conversation records, execution runtimes or diagnostics.
             </li>
             <li>
               Authentication state remains until logout, disable, provider revocation, credential
@@ -211,9 +267,10 @@
               by the user; these can be removed through browser site-data controls.
             </li>
             <li>
-              The compatible-server API key, base URL, model, and provider selection remain until
-              the user selects <strong>Clear API key</strong>, changes them, or removes this
-              website's browser data. Website storage is not an encrypted credential vault.
+              Custom connection profiles and keys remain until edited, removed in Companion
+              settings, extension data is cleared, or Companion is uninstalled. They are independent
+              of ChatGPT logout/disable. Trusted local extension storage is not an encrypted vault.
+              Website site-data controls remove the non-secret connection ID and model selection.
             </li>
           </ul>
           <p>
@@ -239,17 +296,22 @@
             </li>
             <li>Uninstalling the extension removes its Chrome storage.</li>
             <li>
-              <strong>Clear API key</strong> removes the compatible-server key from website storage;
-              browser site-data controls remove all compatible connection settings.
+              <strong>Remove</strong> beside a connection in Companion deletes its profile and key.
+              New requests are denied; a running request may finish. Revoke host permissions in
+              Chrome separately. Legacy website API-key storage is deleted when the workbench loads.
             </li>
             <li>
               The user chooses which project directory or uploaded archive the website may access.
             </li>
             <li>
-              The sidebar selects read or read/write access before a direct folder opens. Chrome
-              requests that permission when the folder is selected; later agent and browser-runtime
-              operations follow it without another prompt for every run. Read-only execution
-              discards filesystem changes.
+              Workspace settings control read or read/write access. To reopen the last project, this
+              site stores a local folder handle, a saved browser project reference or a copy of
+              imported files in browser storage, along with permissions, expanded paths and the
+              selected conversation ID. These are shared by pages on the same origin in this browser
+              profile. Forget on this device removes the last project reference or imported copy.
+              Temporary projects expire on reload. Chrome requests that permission when the folder
+              is selected; later agent and browser-runtime operations follow it without another
+              prompt for every run. Read-only execution discards filesystem changes.
             </li>
           </ul>
         </section>

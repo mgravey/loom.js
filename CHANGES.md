@@ -2,6 +2,85 @@
 
 This project follows a milestone changelog alongside Changesets for public package versioning.
 
+## npm package versions — ChatGPT browser sign-in, Anthropic Messages and streaming compaction
+
+Applies the accumulated Changesets for the package-side work described in the sections below. The
+Companion Chrome extension is versioned and distributed separately.
+
+- `@mgravey/loom-auth-chatgpt-browser` `0.1.0` (first release): the browser-only Sign in with
+  ChatGPT client, its opt-in `sessionStore`, and the optional `redirectBroker` for pages outside
+  `http://127.0.0.1:<port>`.
+- `@mgravey/loom-model-anthropic-messages` `0.1.0` (first release): the credential-free Anthropic
+  Messages streaming adapter and its direct transport.
+- `@mgravey/loom-model-openai-responses` `0.2.0`: `createOpenAICompatibleResponsesModel` with either
+  direct endpoint options or an injected `OpenAICompatibleResponsesTransport`.
+- `@mgravey/loom-model-codex-experimental` `0.3.0`: `reasoningEffort` for generation and compaction
+  (present in source since the local-model milestone but never published), plus compaction through
+  the Responses stream with a bounded deadline, retries and an unsupported-compaction cache.
+  `compactEndpoint`, when given, must now equal `endpoint`.
+- `@mgravey/loom-companion-codex-experimental` `0.3.0`: the website ChatGPT sign-in helper client
+  (`getCompanionChatGPTHelperStatus`, `createCompanionChatGPTHelper`,
+  `connectCompanionChatGPTHelper`), `createExtensionResponsesTransport`,
+  `listExtensionResponsesModels`, and operation, request and stage details on errors and
+  diagnostics. It now depends on `@mgravey/loom-model-openai-responses`.
+- `@mgravey/loom-agent-codex` `0.3.0` and `@mgravey/loom-coding` `0.3.0`: failed compaction reports
+  `COMPACTION_UNAVAILABLE` and keeps the previous checkpoint. The three model packages above require
+  `@mgravey/loom-agent-codex` `^0.3.0`; applications that also use `@mgravey/loom-coding` should
+  move it to `^0.3.0` so a single agent package is installed.
+
+## Unreleased — Browser-only ChatGPT sign-in test
+
+- Add a generic, opt-in **website ChatGPT sign-in helper** to the Loom.js Companion. Any website the
+  user approved can run its own page-held Sign in with ChatGPT from a non-loopback origin: the
+  extension opens the sign-in window, rewrites only that tab's navigation to
+  `http://127.0.0.1:1456/auth/callback` into a packaged page with a declarativeNetRequest session
+  rule, and returns the callback to the initiating page port (bound by tab, attempt identifier and
+  `state`). It relays only OpenAI's discovery, JWKS, `GET /v1/models` and streaming
+  `POST /v1/responses` with fixed headers, no cookies or redirects, size and time limits, abort
+  propagation and credit-based backpressure. Tokens stay in the page. Enabling it requests the
+  optional `api.openai.com` and `127.0.0.1` host permissions; no install-time permission changes.
+  `auth-chatgpt-browser` gains `redirectBroker` and a `redirect-broker` support mode;
+  `companion-codex-experimental` gains `connectCompanionChatGPTHelper()`. Restored sessions use the
+  relay too. See [docs/chatgpt-extension-helper.md](docs/chatgpt-extension-helper.md), including the
+  CORS findings for using the plan without an extension.
+
+- Add `@mgravey/loom-model-anthropic-messages`, a credential-free Anthropic Messages adapter:
+  streamed text and tool use with partial-JSON input, tool-result continuations, verbatim replay of
+  thinking and other content blocks, stop-reason handling (`pause_turn`, `max_tokens`, `refusal`),
+  adaptive/disabled thinking and effort options, usage reporting, and sanitized errors with
+  retryability, `retry-after`, and request IDs. Its direct transport sends a user-supplied API key
+  (`x-api-key`) or bearer access token with `anthropic-version: 2026-10-21`, optional browser
+  access, betas, headers, and body fields (for example linked-billing `billing_policy`), and lists
+  models through `GET /v1/models`.
+
+- Extract the browser ChatGPT client into the public, host-neutral
+  `@mgravey/loom-auth-chatgpt-browser` package. Hosts configure the app name, callback path, message
+  type, metadata storage and key prefix, notices, tool namespace, `fetch`, clock, and timeouts.
+  Status gains `signingIn`, `unsupportedReason`, per-account `verified`, cached snapshots, and
+  `subscribe()`. `completeChatGPTBrowserCallback()` lets a single-page app serve the callback route;
+  the workbench's static callback page now uses it.
+- Re-check OpenAI's Sign in with ChatGPT documentation (2026-11-20): stop sending the undocumented
+  `prompt=consent`, send documented `id_token_hint`/`login_hint` on reauthorization, map every
+  documented Responses error code to typed recovery kinds with optional request IDs, and raise the
+  default per-request lifetime from 2 to 10 minutes. Discovery and JWKS still lack browser CORS.
+
+- Redesign the workbench with a compact ChatGPT account card, a single model picker, responsive
+  panels and accessible controls. Remove extension and custom-server connection modes from the UI
+  and runtime; migrate saved conversations to require a fresh ChatGPT model selection.
+- Keep login and model-discovery errors visible next to the login button, label unverified
+  registrations, and select a newly issued registration after verification fails so retrying does
+  not create another client. Record the observed discovery/JWKS browser CORS blocker.
+
+- Add a direct ChatGPT workbench connection using OpenAI's new dynamic registration protocol,
+  browser-held OAuth tokens, account model discovery, and direct public Responses streaming.
+- Add `pnpm dev:chatgpt`, a loopback static-file server with a static callback route. It has no
+  authentication, credential storage, or model proxy endpoints.
+- Recover declined plan consent, retain sessions on temporary refresh failures, and show sanitized
+  actionable errors. Cover callback validation, token lifetimes, and streaming with offline
+  fixtures.
+- Keep this a local compatibility prototype: browser-only use and public HTTPS callbacks still need
+  provider verification. Extension libraries remain available separately.
+
 ## 0.2.1 — Codex transport terminal handshake
 
 ### Fixed
@@ -15,6 +94,25 @@ This project follows a milestone changelog alongside Changesets for public packa
 - Corrected the trusted-publishing workflow to publish one explicitly selected, validated package
   tarball without an empty classic-auth token shadowing NPM's OIDC exchange.
 
+## Unreleased — Merged server model selection
+
+- Companion 0.5.0 discovers all approved custom `/v1/models` catalogues with extension-owned keys,
+  bounded responses and per-server deadlines. Unavailable servers do not hide healthy catalogues.
+- Website approval now applies to all configured servers, including future additions. Removed
+  per-server origin lists; the ChatGPT toggle no longer revokes Companion-wide website grants.
+- One workbench selector combines custom and ChatGPT models with distinct server prefixes and
+  automatically routes generation to the selected server. Conversation records retain that route.
+- Added public `listExtensionResponsesModels` for Studio's own combined model selectors.
+
+## Unreleased — Extension-owned custom Responses
+
+- Companion 0.4.0 adds trusted connection settings for custom HTTP(S) `/v1/responses` servers,
+  optional host permissions, exact website grants and extension-only API keys.
+- Added a brokered portable model transport with SSE/JSON replies, cancellation, bounded requests
+  and responses, and an overall relay deadline. No ChatGPT credentials are used for these servers.
+- The workbench now stores only custom connection IDs and model selections. Legacy website keys are
+  removed; re-enter them in Companion. See [migration and Studio setup](docs/local-models.md).
+
 ## Unreleased — Local and LAN Responses
 
 ### Added
@@ -22,8 +120,8 @@ This project follows a milestone changelog alongside Changesets for public packa
 - Added `createOpenAICompatibleResponsesModel` and a separate plugin capability alongside the
   unchanged OpenAI Platform adapter. The compatible path emits a portable request subset, supports
   optional Bearer authentication, and decodes bounded Responses SSE or complete JSON.
-- Added an explicit OpenAI-compatible workbench connection with `/v1/models` discovery, manual model
-  fallback, direct `/v1/responses` requests, persisted endpoint/model/API-key settings, and no
+- Initially added a direct workbench connection (superseded by Companion routing above), manual
+  model fallback, direct `/v1/responses` requests, persisted endpoint/model/API-key settings, and no
   dependency on Companion authentication.
 - Versioned workspace conversation records now retain their model-provider kind while migrating
   existing version-one records to the experimental ChatGPT provider.
@@ -381,3 +479,44 @@ This project follows a milestone changelog alongside Changesets for public packa
 Added model catalogue selection/refresh and a persisted thinking-level control. Both model adapters
 accept `reasoningEffort`; Codex uses it for generation and compaction, and compatible requests
 include it only when explicitly configured.
+
+## Codex compaction resilience
+
+Verified the upstream streaming compaction-trigger contract, replaced the obsolete compact route,
+and added transactional checkpoint validation, bounded retries/deadlines, temporary
+unsupported-state caching, safe transport causes and operation diagnostics. See
+[context compaction](docs/context-compaction.md) for coordinated extension/package upgrades and
+Studio integration limits.
+
+### Custom server base URLs and availability
+
+Settings accept /v1/ base URLs, retain legacy Responses URLs, and probe /models on each save with a
+bounded timeout and visible warning on failure. Catalogue requests always refetch models.
+
+### Companion 0.5.1: server setup diagnostics
+
+Validate connection fields before requesting permission or contacting a server. Separate permission
+denial, storage failure and post-save display failure with sanitized actionable messages. The
+screenshot-reported save failure has no confirmed root cause; availability failure alone does not
+prevent saving.
+
+### Companion 0.6.0: Anthropic and Gemini
+
+Add a per-server provider selector, native Messages/generateContent adapters, paginated model
+discovery, isolated API-key headers, and preservation of native reasoning/tool continuation.
+Existing Responses profiles migrate without changes. Native text/tool output is buffered and
+validated; no automatic generation replay is added. Local browser fixtures cover both providers
+through completed tool turns.
+
+### Companion 0.7.0: opt-in Google account prototype
+
+Add a developer-only Chrome Identity flow, fixed Code Assist access/generation adapter, revocable
+session authorization and explicit model IDs. Standard packaging keeps the option disabled without
+OAuth configuration. No live client acceptance is claimed; no Claude subscription login is added.
+
+- Companion 0.8.0 adds an experimental Claude account selector, authenticated loopback helper,
+  official Claude Code login/logout, and portable text/tool generation. No Claude OAuth tokens enter
+  Companion or websites. Live Claude account verification remains outstanding.
+
+- Unified Companion connection settings with grouped API/account choices, consistent cards and
+  controls, responsive light/dark styling, and inline Claude helper setup instructions.

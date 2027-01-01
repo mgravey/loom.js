@@ -10,6 +10,7 @@ on:
         type: choice
         options:
           - agent-codex
+          - auth-chatgpt-browser
           - auth-extension
           - coding
           - companion-codex-experimental
@@ -18,6 +19,7 @@ on:
           - credential-provider-api
           - execution-browser
           - extension
+          - model-anthropic-messages
           - model-codex-experimental
           - model-openai-responses
           - platform-browser

@@ -1,6 +1,6 @@
 {
   "name": "@mgravey/loom-companion-codex-experimental",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Experimental website client for routing Loom Codex model requests through the Loom.js Companion Chrome extension.",
   "license": "MPL-2.0",
   "author": "Mathieu Gravey",
@@ -50,6 +50,7 @@
   "dependencies": {
     "@mgravey/loom-auth-extension": "workspace:^",
     "@mgravey/loom-model-codex-experimental": "workspace:^",
+    "@mgravey/loom-model-openai-responses": "workspace:^",
     "@mgravey/loom-plugin-api": "workspace:^"
   },
   "devDependencies": {

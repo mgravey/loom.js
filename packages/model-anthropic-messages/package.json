@@ -1,6 +1,6 @@
 {
   "name": "@mgravey/loom-model-anthropic-messages",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Credential-free Anthropic Messages API streaming model adapter with tool continuations for Loom.js.",
   "license": "MPL-2.0",
   "author": "Mathieu Gravey",

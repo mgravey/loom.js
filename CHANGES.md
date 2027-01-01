@@ -2,6 +2,32 @@
 
 This project follows a milestone changelog alongside Changesets for public package versioning.
 
+## npm package versions — ChatGPT browser sign-in, Anthropic Messages and streaming compaction
+
+Applies the accumulated Changesets for the package-side work described in the sections below. The
+Companion Chrome extension is versioned and distributed separately.
+
+- `@mgravey/loom-auth-chatgpt-browser` `0.1.0` (first release): the browser-only Sign in with
+  ChatGPT client, its opt-in `sessionStore`, and the optional `redirectBroker` for pages outside
+  `http://127.0.0.1:<port>`.
+- `@mgravey/loom-model-anthropic-messages` `0.1.0` (first release): the credential-free Anthropic
+  Messages streaming adapter and its direct transport.
+- `@mgravey/loom-model-openai-responses` `0.2.0`: `createOpenAICompatibleResponsesModel` with either
+  direct endpoint options or an injected `OpenAICompatibleResponsesTransport`.
+- `@mgravey/loom-model-codex-experimental` `0.3.0`: `reasoningEffort` for generation and compaction
+  (present in source since the local-model milestone but never published), plus compaction through
+  the Responses stream with a bounded deadline, retries and an unsupported-compaction cache.
+  `compactEndpoint`, when given, must now equal `endpoint`.
+- `@mgravey/loom-companion-codex-experimental` `0.3.0`: the website ChatGPT sign-in helper client
+  (`getCompanionChatGPTHelperStatus`, `createCompanionChatGPTHelper`,
+  `connectCompanionChatGPTHelper`), `createExtensionResponsesTransport`,
+  `listExtensionResponsesModels`, and operation, request and stage details on errors and
+  diagnostics. It now depends on `@mgravey/loom-model-openai-responses`.
+- `@mgravey/loom-agent-codex` `0.3.0` and `@mgravey/loom-coding` `0.3.0`: failed compaction reports
+  `COMPACTION_UNAVAILABLE` and keeps the previous checkpoint. The three model packages above require
+  `@mgravey/loom-agent-codex` `^0.3.0`; applications that also use `@mgravey/loom-coding` should
+  move it to `^0.3.0` so a single agent package is installed.
+
 ## Unreleased — Browser-only ChatGPT sign-in test
 
 - Add a generic, opt-in **website ChatGPT sign-in helper** to the Loom.js Companion. Any website the

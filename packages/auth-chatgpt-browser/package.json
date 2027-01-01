@@ -1,6 +1,6 @@
 {
   "name": "@mgravey/loom-auth-chatgpt-browser",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Browser-only Sign in with ChatGPT client for Loom.js: in-memory OAuth session and a credential-free Responses transport.",
   "license": "MPL-2.0",
   "author": "Mathieu Gravey",
